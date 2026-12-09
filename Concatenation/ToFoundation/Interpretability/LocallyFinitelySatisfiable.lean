@@ -1,9 +1,9 @@
 module
 
 public import AlphaCentauri.Interpretability.Basic
+public import AlphaCentauri.Interpretability.NotInterprets
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
-public import Concatenation.ToFoundation.Interpretability.Basic
-public import Concatenation.ToFoundation.Theory
+public import AlphaCentauri.ToFoundation.FirstOrder.FiniteModel
 
 /-!
 # Locally finitely satisfiable theories

@@ -1,7 +1,7 @@
 module
 
+public import AlphaCentauri.Interpretability.DefinitionalEquivalence
 public import Concatenation.TC.Interpretability
-public import Concatenation.ToFoundation.Interpretability.DefinitionalEquivalence
 public import Foundation.FirstOrder.Arithmetic.Schemata
 import Concatenation.OpenProblem
 

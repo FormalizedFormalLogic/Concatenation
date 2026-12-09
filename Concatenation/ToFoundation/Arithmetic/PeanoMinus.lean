@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.Interpretability.Basic
-public import Concatenation.ToFoundation.Interpretability.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.SquarePair
 public import Foundation.FirstOrder.Arithmetic.Definability.Definable
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 public import Mathlib.Tactic.Ring
@@ -9,7 +9,8 @@ public import Mathlib.Tactic.Ring
 /-!
 # The theory $\mathsf{PA}^-$
 
-An injective pairing in $\mathsf{PA}^-$, and the interpretation of $\mathsf{PA}^-$ in $\mathsf{Q}$.
+The definition of the pairing $(x + y)^2 + x$, and the interpretation of $\mathsf{PA}^-$ in
+$\mathsf{Q}$.
 -/
 
 @[expose] public section
@@ -18,10 +19,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] {x y x' y' z : V}
-
-/-- The pair $(x + y)^2 + x$ of `x` and `y`. -/
-def squarePair (x y : V) : V := (x + y) * (x + y) + x
+variable {V : Type*} [ORingStructure V] {a b c d x y z : V}
 
 /-- `z` is the pair $(x + y)^2 + x$ of `x` and `y`. -/
 def squarePairDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma “z x y. z = (x + y) * (x + y) + x”
@@ -30,43 +28,6 @@ instance squarePair_defined : 𝚺ᴬ₀-Function₂[V] squarePair via squarePai
   simp [squarePairDef, squarePair]
 
 instance squarePair_definable : 𝚺ᴬ₀-Function₂[V] squarePair := squarePair_defined.to_definable
-
-variable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
-
-private lemma squarePair_lt (h : x + y < x' + y') : squarePair x y < squarePair x' y' := by
-  have h₁ : x + y + 1 ≤ x' + y' := by
-    obtain ⟨z, hz, h₂⟩ := lt_iff_exists_add.mp h
-    rw [h₂]
-    gcongr
-    exact one_le_of_zero_lt z hz
-  calc
-    squarePair x y ≤ (x + y) * (x + y) + (x + y) := by simp [squarePair]
-    _ < (x + y + 1) * (x + y + 1) := by
-      have : (x + y + 1) * (x + y + 1) = (x + y) * (x + y) + (x + y) + (x + y + 1) := by ring
-      rw [this]
-      exact lt_add_of_pos_right _ <| by simp
-    _ ≤ (x' + y') * (x' + y') := by gcongr
-    _ ≤ squarePair x' y' := by simp [squarePair]
-
-@[simp, grind =]
-lemma squarePair_inj : squarePair x y = squarePair x' y' ↔ x = x' ∧ y = y' := by
-  constructor
-  · intro h
-    rcases lt_trichotomy (x + y) (x' + y') with h₁ | h₁ | h₁
-    · exact absurd h (squarePair_lt h₁).ne
-    · obtain rfl : x = x' := by simpa [squarePair, h₁] using h
-      exact ⟨rfl, by simpa using h₁⟩
-    · exact absurd h (squarePair_lt h₁).ne'
-  · rintro ⟨rfl, rfl⟩
-    rfl
-
-end FFL.FirstOrder.Arithmetic
-
-namespace FFL.FirstOrder.Arithmetic
-
-open scoped FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] {a b c d x y z : V}
 
 /--
 Addition of `x` on the right is associative, commutes with the successor on the left, has `0` as

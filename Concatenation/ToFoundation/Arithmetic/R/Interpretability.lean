@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.Interpretability.Basic
-public import Concatenation.ToFoundation.Interpretability.Basic
 public import Concatenation.ToFoundation.Arithmetic.R
 public import Concatenation.ToFoundation.Arithmetic.R0.Cobham
 public import Foundation.FirstOrder.Arithmetic.R0.Undecidability

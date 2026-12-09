@@ -39,15 +39,10 @@ public import Concatenation.ToFoundation.Arithmetic.R0.Representation
 public import Concatenation.ToFoundation.Arithmetic.R0.Visser
 public import Concatenation.ToFoundation.Coding
 public import Concatenation.ToFoundation.Concat
-public import Concatenation.ToFoundation.Decidability
-public import Concatenation.ToFoundation.Interpretability.Basic
-public import Concatenation.ToFoundation.Interpretability.DefinitionalEquivalence
 public import Concatenation.ToFoundation.Interpretability.LocallyFinitelySatisfiable
 public import Concatenation.ToFoundation.Interpretability.Undecidability
-public import Concatenation.ToFoundation.Language
 public import Concatenation.ToFoundation.Naming
 public import Concatenation.ToFoundation.PrenexDefinable
-public import Concatenation.ToFoundation.Theory
 public import Concatenation.ToMathlib.AtomicPairing
 public import Concatenation.ToMathlib.Encodable
 public import Concatenation.ToMathlib.FreeSemigroup

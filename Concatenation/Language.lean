@@ -1,7 +1,7 @@
 module
 
+public import AlphaCentauri.ToFoundation.FirstOrder.Language
 public import Concatenation.ToFoundation.Concat
-public import Concatenation.ToFoundation.Language
 
 /-!
 # Language of the theory of concatenation

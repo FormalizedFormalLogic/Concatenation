@@ -72,7 +72,7 @@ instance tallyInterpretationPA : 𝗧𝗖𝗜 ⊳ 𝗣𝗔 where
       exact Tarski.Structure.ElementaryEquiv.ofEquiv _
     have : ((tallyTranslation 0).Model V)↓[ℒₒᵣ] ⊧* 𝗣𝗔 :=
       (Tarski.Structure.ElementaryEquiv.modelsTheory (M₁ := TallyNumber V)).mp inferInstance
-    simpa using DirectTranslation.models_translate_of_mem (τ := tallyTranslation 0) hφ
+    simpa using DirectTranslation.models_translate_of_mem (π := tallyTranslation 0) hφ
 
 /--
 $\mathsf{TCI}$ and $\mathsf{PA}$ are mutually interpretable.

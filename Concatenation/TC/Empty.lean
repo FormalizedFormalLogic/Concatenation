@@ -1,8 +1,9 @@
 module
 
+public import AlphaCentauri.Interpretability.DefinitionalEquivalence
+public import AlphaCentauri.Interpretability.ISigma0
 public import Concatenation.TC.Interpretability
 public import Concatenation.ToFoundation.Arithmetic.Q
-public import Concatenation.ToFoundation.Interpretability.DefinitionalEquivalence
 public import Foundation.FirstOrder.Arithmetic.Schemata
 
 /-!
@@ -517,7 +518,7 @@ instance : Entailment.Consistent 𝗧𝗖ₑ := DirectInterpretation.consistent 
 $\mathsf{TC}$ with the empty string is essentially undecidable.
 - [Hor11, §2]
 -/
-instance : 𝗧𝗖ₑ.EssentiallyUndecidable :=
+instance : Entailment.EssentiallyUndecidable 𝗧𝗖ₑ fun _ ↦ True :=
   DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗧𝗖ₑ ⊳ 𝗧𝗖)
 
 end code
@@ -1149,6 +1150,33 @@ instance (n : ℕ) : 𝗧𝗖ₑ ⪯ TCISigma n := Entailment.WeakerThan.ofSubse
 
 instance (n : ℕ) : 𝗘𝗤 ℒ⌢ₑ ⪯ TCISigma n :=
   Entailment.WeakerThan.trans (𝓣 := 𝗧𝗖ₑ) inferInstance inferInstance
+
+/--
+Axioms of the theory $\mathsf{TCI}$.
+- [Gan09, §1]
+-/
+inductive IsTCIAxiom : Sentence ℒ⌢ₑ → Prop
+  | tcEmpty : ∀ φ ∈ 𝗧𝗖ₑ, IsTCIAxiom φ
+  | notationInduction (φ : Semiformula ℒ⌢ₑ ℕ 1) : IsTCIAxiom (notationInduction φ).univCl
+
+/--
+The theory $\mathsf{TCI}$: $\mathsf{TC}$ with the empty string and notation induction for every
+formula.
+- [Gan09, §1]
+-/
+abbrev TCI : Theory ℒ⌢ₑ := Set.ofPred IsTCIAxiom
+
+@[inherit_doc]
+notation "𝗧𝗖𝗜" => TCI
+
+instance : 𝗧𝗖ₑ ⪯ 𝗧𝗖𝗜 := Entailment.WeakerThan.ofSubset IsTCIAxiom.tcEmpty
+
+instance : 𝗘𝗤 ℒ⌢ₑ ⪯ 𝗧𝗖𝗜 := Entailment.WeakerThan.trans (𝓣 := 𝗧𝗖ₑ) inferInstance inferInstance
+
+instance (n : ℕ) : TCISigma n ⪯ 𝗧𝗖𝗜 := Entailment.WeakerThan.ofSubset fun _ h ↦ by
+  cases h with
+  | tcEmpty _ hσ => exact .tcEmpty _ hσ
+  | notationInduction _ _ => exact .notationInduction _
 
 /--
 $\Sigma_0\text{-}\mathsf{TCI}$ interprets $\mathsf{I}\Sigma_0$.

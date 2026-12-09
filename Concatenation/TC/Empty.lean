@@ -5,7 +5,6 @@ public import AlphaCentauri.Interpretability.ISigma0
 public import Concatenation.TC.Interpretability
 public import Concatenation.ToFoundation.Arithmetic.Q
 public import Foundation.FirstOrder.Arithmetic.Schemata
-import Concatenation.OpenProblem
 
 /-!
 # $\mathsf{TC}$ with and without the empty string
@@ -1178,12 +1177,6 @@ instance (n : ℕ) : TCISigma n ⪯ 𝗧𝗖𝗜 := Entailment.WeakerThan.ofSubs
   cases h with
   | tcEmpty _ hσ => exact .tcEmpty _ hσ
   | notationInduction _ _ => exact .notationInduction _
-
-/--
-Are $\Sigma_n\text{-}\mathsf{TCI}$ and $\mathsf{I}\Sigma_n$ mutually interpretable for each $n$?
-- [HH14, Question 3]
--/
-open_problem TCISigma_mutuallyInterpretable_ISigma := ∀ n : ℕ, Nonempty (TCISigma n ⋈ 𝗜𝚺 n)
 
 /--
 $\Sigma_0\text{-}\mathsf{TCI}$ interprets $\mathsf{I}\Sigma_0$.

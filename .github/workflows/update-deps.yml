@@ -17,7 +17,7 @@ env:
   BRANCH: update-deps
   LABEL: update-deps
   TITLE: 'chore: Update dependencies'
-  FOLLOWED: Foundation
+  FOLLOWED: Foundation AlphaCentauri
   TOOLCHAIN_PINNED: Forgive
 
 jobs:

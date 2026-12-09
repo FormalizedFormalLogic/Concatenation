@@ -1,8 +1,9 @@
 module
 
+public import AlphaCentauri.Interpretability.DefinitionalEquivalence
+public import AlphaCentauri.Interpretability.ISigma0
 public import Concatenation.TC.Interpretability
 public import Concatenation.ToFoundation.Arithmetic.Q
-public import Concatenation.ToFoundation.Interpretability.DefinitionalEquivalence
 public import Foundation.FirstOrder.Arithmetic.Schemata
 
 /-!
@@ -517,7 +518,7 @@ instance : Entailment.Consistent 𝗧𝗖ₑ := DirectInterpretation.consistent 
 $\mathsf{TC}$ with the empty string is essentially undecidable.
 - [Hor11, §2]
 -/
-instance : 𝗧𝗖ₑ.EssentiallyUndecidable :=
+instance : Entailment.EssentiallyUndecidable 𝗧𝗖ₑ fun _ ↦ True :=
   DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗧𝗖ₑ ⊳ 𝗧𝗖)
 
 end code

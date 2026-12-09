@@ -94,12 +94,12 @@ instance mulGraph_defined : ℒ⌢-relation₃[V] MulGraph via mulGraph :=
 
 instance mulGraph_definable : ℒ⌢-relation₃[V] MulGraph := mulGraph_defined.to_definable
 
-/-- `x` is less than `y`: the translation of `∃ c, x + (c + 1) = y`. -/
-def LtGraph (x y : V) : Prop := ∃ c, IsNumber c ∧ ∃ d, AddGraph d c 1 ∧ AddGraph y x d
+/-- `x` is less than `y`: the translation of `∃ c, c + (x + 1) = y`. -/
+def LtGraph (x y : V) : Prop := ∃ c, IsNumber c ∧ ∃ d, AddGraph d x 1 ∧ AddGraph y c d
 
 /-- `x` is less than `y`. -/
 def ltGraph : Semisentence ℒ⌢ 2 :=
-  “x y. ∃ c, !isNumber c ∧ ∃ d, !addGraph d c !!(op(1).const) ∧ !addGraph y x d”
+  “x y. ∃ c, !isNumber c ∧ ∃ d, !addGraph d x !!(op(1).const) ∧ !addGraph y c d”
 
 instance ltGraph_defined : ℒ⌢-relation[V] LtGraph via ltGraph :=
   ⟨fun v ↦ by simp [ltGraph, LtGraph]⟩
@@ -475,18 +475,18 @@ lemma mul_add_one (a b : arithmeticTranslation.Model V) : a * (b + 1) = a * b + 
   · simp only [add_eq_left_of_val_eq_zero_append_zero hb,
       mul_eq_right_of_val_eq_zero_append_zero hb]
 
-lemma lt_iff : a < b ↔ ∃ c, a + (c + 1) = b := by
+lemma lt_iff : a < b ↔ ∃ c, c + (a + 1) = b := by
   change LtGraph (a : V) b ↔ _
   constructor
   · rintro ⟨c, hc, d, hd, h⟩
     have hc' : arithmeticTranslation.Dom c := arithmeticTranslation.dom_iff.mpr hc
     use ⟨c, hc'⟩
     apply Model.ext
-    rw [val_add_eq_iff, (val_add_eq_iff (a := ⟨c, hc'⟩) (b := 1)).mpr hd]
+    rw [val_add_eq_iff, (val_add_eq_iff (a := a) (b := 1)).mpr hd]
     exact h
   · rintro ⟨c, rfl⟩
-    use c, isNumber_val c, (c + 1 : arithmeticTranslation.Model V), addGraph_val_add c 1,
-      addGraph_val_add a (c + 1)
+    use c, isNumber_val c, (a + 1 : arithmeticTranslation.Model V), addGraph_val_add a 1,
+      addGraph_val_add c (a + 1)
 
 end
 

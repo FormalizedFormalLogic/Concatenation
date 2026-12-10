@@ -1,9 +1,10 @@
 module
 
+public import AlphaCentauri.Interpretability.RobinsonQ
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import Concatenation.TC.Arithmetic
-public import Concatenation.ToFoundation.Arithmetic.PeanoMinus
 public import Concatenation.ToFoundation.Arithmetic.R0.LocallyFinitelySatisfiable
+public import Concatenation.ToFoundation.Arithmetic.SquarePair
 public import Concatenation.ToFoundation.Interpretability.Undecidability
 public import Concatenation.ToMathlib.NonnegSpecialLinearGroup
 
@@ -375,14 +376,14 @@ $\mathsf{Q}$ interprets $\mathsf{TC}$.
 - [Gan09, §3, Theorem 5]
 - [Mur24, §6]
 -/
-instance : 𝗤 ⊳ 𝗧𝗖 :=
-  DirectInterpretation.comp (inferInstance : 𝗣𝗔⁻ ⊳ 𝗧𝗖) (inferInstance : 𝗤 ⊳ 𝗣𝗔⁻)
+noncomputable instance : 𝗤 ⊳ 𝗧𝗖 :=
+  DirectInterpretation.comp (inferInstance : 𝗣𝗔⁻ ⊳ 𝗧𝗖) Arithmetic.PeanoMinus.interpretationInQ
 
 /--
 $\mathsf{Q}$ and $\mathsf{TC}$ are mutually interpretable.
 - [Gan09, §3, Theorem 5]
 -/
-instance : 𝗤 ⋈ 𝗧𝗖 := ⟨inferInstance, inferInstance⟩
+noncomputable instance : 𝗤 ⋈ 𝗧𝗖 := ⟨inferInstance, inferInstance⟩
 
 /--
 $\mathsf{TC}$ is essentially undecidable.

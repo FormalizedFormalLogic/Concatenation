@@ -39,10 +39,10 @@ instance {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
     exact (models_TCISigma (binaryTranslation.equiv 𝗣𝗔 V) rfl rfl rfl append 0).models_set
       (IsTCISigmaAxiom.tcEmpty _ hσ)
   | notationInduction φ =>
-    obtain ⟨s, hφ⟩ := Bounding.Hierarchy.exists_level (substringBounding ℒ⌢ₑ) 𝚺 φ
+    obtain ⟨s, hφ⟩ := Bounding.Hierarchy.exists_level (substringBounding ℒ⌢ₑ) φ
     have : Nonempty ((binaryTranslation 𝗣𝗔).Model V) := ⟨∅⟩
     simpa [models_iff, Semiformula.eval_univCl] using fun ε ↦
-      eval_notationInduction (binaryTranslation.equiv 𝗣𝗔 V) rfl rfl rfl append s hφ ε
+      eval_notationInduction (binaryTranslation.equiv 𝗣𝗔 V) rfl rfl rfl append s (hφ 𝚺) ε
 
 /--
 $\mathsf{PA}$ interprets $\mathsf{TCI}$ by the bijective binary numerals.

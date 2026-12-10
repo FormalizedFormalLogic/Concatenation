@@ -1,6 +1,6 @@
 module
 
-public import Concatenation.ToFoundation.BoundingHierarchy
+public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 
 /-!
@@ -21,9 +21,9 @@ lemma models_Peano_of_models_ISigma {V : Type*} [ORingStructure V]
   refine Semantics.ModelsSet.union_iff.mpr ⟨mod_paMinus_of_ISigma (s := 0), ?_⟩
   apply Semantics.modelsSet_iff.mpr
   rintro _ ⟨φ, -, rfl⟩
-  obtain ⟨s, hφ⟩ := Bounding.Hierarchy.exists_level ℬ[<, ℒₒᵣ] 𝚺 φ
+  obtain ⟨s, hφ⟩ := Bounding.Hierarchy.exists_level ℬ[<, ℒₒᵣ] φ
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 s := h s
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ s := inferInstance
-  exact Semantics.modelsSet_iff.mp this (Or.inr ⟨φ, hφ, rfl⟩)
+  exact Semantics.modelsSet_iff.mp this (Or.inr ⟨φ, hφ 𝚺, rfl⟩)
 
 end FFL.FirstOrder.Arithmetic

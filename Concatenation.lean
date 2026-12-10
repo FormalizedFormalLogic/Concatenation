@@ -30,7 +30,6 @@ public import Concatenation.TC.TallyMultiplication
 public import Concatenation.ToFoundation.Arithmetic.BijectiveBinary
 public import Concatenation.ToFoundation.Arithmetic.Pairing
 public import Concatenation.ToFoundation.Arithmetic.Peano
-public import Concatenation.ToFoundation.Arithmetic.PeanoMinus
 public import Concatenation.ToFoundation.Arithmetic.Q
 public import Concatenation.ToFoundation.Arithmetic.R
 public import Concatenation.ToFoundation.Arithmetic.R.Interpretability
@@ -40,7 +39,7 @@ public import Concatenation.ToFoundation.Arithmetic.R0.Cut
 public import Concatenation.ToFoundation.Arithmetic.R0.LocallyFinitelySatisfiable
 public import Concatenation.ToFoundation.Arithmetic.R0.Representation
 public import Concatenation.ToFoundation.Arithmetic.R0.Visser
-public import Concatenation.ToFoundation.BoundingHierarchy
+public import Concatenation.ToFoundation.Arithmetic.SquarePair
 public import Concatenation.ToFoundation.Coding
 public import Concatenation.ToFoundation.Concat
 public import Concatenation.ToFoundation.Interpretability.LocallyFinitelySatisfiable

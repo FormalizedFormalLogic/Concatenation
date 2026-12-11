@@ -32,10 +32,20 @@ Otherwise the bump is red and it is yours to repair:
    on top of it, so your local copy may be behind.
 3. Build. Read the compiler's complaints against the upstream's own diff over the range the body's
    table links, and repair this repository: renames, changed signatures, lemmas that moved.
-   Where Foundation has absorbed material ported from here, Foundation's version wins — delete the
-   local copy, use Foundation's, and adapt every call site, leaving no wrapper behind.
-4. Verify as for any pull request: `lake build`, `just mk-all`, `just no-sorry`, `just axiom-audit`.
-5. Commit and push to the same branch. **Never force-push** — the workflow adds commits on top of
+   Where an upstream deletes something this repository still uses, move it here, under
+   `Concatenation/ToFoundation/` or `Concatenation/ToMathlib/`.
+4. Then, whether or not the build complained, align with what the upstreams now have. The
+   compiler sees a duplicate only when both copies are imported together, so a local copy of
+   something Foundation or AlphaCentauri has since absorbed builds silently and stays forever
+   unless you look. Take every declaration under `Concatenation/ToFoundation/` and
+   `Concatenation/ToMathlib/`, search `.lake/packages/Foundation` and
+   `.lake/packages/AlphaCentauri` for it — by name, and by statement for whatever the upstream
+   diff added or moved — and wherever an upstream has the same result, its version wins: delete
+   the local copy, import theirs, and adapt every call site, leaving no wrapper behind. Keep
+   locally only what neither has. A shared name is not enough: a local notion that differs from
+   the upstream one of the same name stays, under a name that no longer collides.
+5. Verify as for any pull request: `lake build`, `just mk-all`, `just no-sorry`, `just axiom-audit`.
+6. Commit and push to the same branch. **Never force-push** — the workflow adds commits on top of
    yours, and a force-push would discard them. Do not merge from here: a bump that needed repair
    is merged on a later run, once its checks are green.
 

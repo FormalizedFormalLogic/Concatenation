@@ -192,12 +192,16 @@ Repairing a bump is a session's work, not an issue's:
 1. An open pull request labelled `update-deps` takes precedence over picking up an issue
    — a `/loop` iteration is the usual way to notice one. Work on its branch, in that pull
    request.
-2. Build, read the compiler's complaints against Foundation's own diff over the range the pull
-   request body links, and repair this repository: renames, changed signatures, lemmas that
-   moved.
-3. Where Foundation has absorbed material ported from here, Foundation's version wins: delete
-   the local copy, use Foundation's, and adapt every call site. Never keep both, and leave no
-   wrapper behind (see [`AGENTS.md`](../AGENTS.md), "No compatibility layer").
+2. Build, read the compiler's complaints against the upstreams' own diffs over the range the
+   pull request body links, and repair this repository: renames, changed signatures, lemmas that
+   moved. What an upstream deletes and this repository still uses moves here.
+3. Whether or not the build complained, check `Concatenation/ToFoundation/` and
+   `Concatenation/ToMathlib/` against Foundation and AlphaCentauri: a local copy of something
+   an upstream has absorbed builds silently, since the compiler sees the duplicate only when
+   both are imported together. Wherever Foundation or AlphaCentauri has the same result, its
+   version wins: delete the local copy, use the upstream's, and adapt every call site. Never
+   keep both, and leave no wrapper behind (see [`AGENTS.md`](../AGENTS.md), "No compatibility
+   layer").
 4. Push to the same branch, and leave the merge to a human as for every other pull request.
 
 A bump blocked on mathematics this repository does not have is reported in a comment on that

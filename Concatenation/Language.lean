@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Language
+public import AlphaCentauri.ToFoundation.Syntax.Predicate.Language
 public import Concatenation.ToFoundation.Concat
 
 /-!

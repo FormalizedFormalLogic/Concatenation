@@ -1,7 +1,7 @@
 module
 
-public import Concatenation.ToFoundation.Arithmetic.Pairing
-public import Concatenation.ToFoundation.Arithmetic.R0.Cobham
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.R0.Cobham
 public import Foundation.FirstOrder.Arithmetic.IOpen.Basic
 public import Foundation.FirstOrder.Arithmetic.Prenex
 public import Foundation.FirstOrder.Arithmetic.R0.Representation

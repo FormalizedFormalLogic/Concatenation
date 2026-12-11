@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.Interpretability.Basic
 public import Concatenation.TC.Basic
-public import Concatenation.ToFoundation.Interpretability.LocallyFinitelySatisfiable
+public import AlphaCentauri.Interpretability.LocallyFinitelySatisfiable
 public import Concatenation.ToMathlib.Infinite
 
 /-!

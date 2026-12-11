@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.Interpretability.RobinsonQ
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import Concatenation.TC.Arithmetic
-public import Concatenation.ToFoundation.Arithmetic.R0.LocallyFinitelySatisfiable
+public import AlphaCentauri.Interpretability.R0
 public import Concatenation.ToFoundation.Arithmetic.SquarePair
 public import Concatenation.ToFoundation.Interpretability.Undecidability
 public import Concatenation.ToMathlib.NonnegSpecialLinearGroup

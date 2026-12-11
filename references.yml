@@ -222,3 +222,18 @@ Vis09:
     title: Notre Dame Journal of Formal Logic
     volume: 50
     issue: 1
+
+Vis14:
+  type: Article
+  title: Why the theory R is special
+  author: Visser, Albert
+  date: 2014
+  page-range: 7-23
+  parent:
+    type: Anthology
+    title: "Foundational Adventures: Essays in Honour of Harvey M. Friedman"
+    editor: Tennant, Neil
+    date: 2014
+    publisher:
+      name: College Publications
+      location: London

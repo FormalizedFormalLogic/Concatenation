@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.Syntax.Predicate.Language
 public import Foundation.FirstOrder.Syntax.Classical.PrimrecCoding
 
 /-!
@@ -13,10 +14,6 @@ The symbols of `L₁.add L₂` are primitive-recursively coded if those of `L₁
 namespace FFL.FirstOrder.Language
 
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₂.Encodable]
-
-instance : (L₁.add L₂).Encodable where
-  func k := inferInstanceAs (Encodable (L₁.Func k ⊕ L₂.Func k))
-  rel k := inferInstanceAs (Encodable (L₁.Rel k ⊕ L₂.Rel k))
 
 /-- The code of the sum of two options, given by their codes, at the code `e`. -/
 def sumCode (a b : ℕ → ℕ) (e : ℕ) : ℕ :=

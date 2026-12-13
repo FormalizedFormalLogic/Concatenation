@@ -1,8 +1,8 @@
 module
 
-public import AlphaCentauri.Bootstrapping.Interpretability.Translation
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Translation
 public import Concatenation.ToFoundation.Decidability
-public import Concatenation.ToFoundation.Interpretability.LocallyFinitelySatisfiable
+public import AlphaCentauri.FirstOrder.LK.Interpretation.LocallyFinitelySatisfiable
 public import Foundation.FirstOrder.Incompleteness.Church
 
 /-!
@@ -25,7 +25,7 @@ section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {ι : ℕ → Type*}
   [∀ k, Encodable (ι k)] [Finite ((k : ℕ) × ι k)]
 
-lemma exists_nth_pair_encode_eq (g : (k : ℕ) → ι k → V) :
+private lemma exists_nth_pair_encode_eq (g : (k : ℕ) → ι k → V) :
     ∃ w : V, ∀ k (i : ι k), w.[⟪(k : V), (Encodable.encode i : V)⟫] = g k i := by
   let c : (k : ℕ) × ι k → ℕ := fun x ↦ Nat.pair x.1 (Encodable.encode x.2)
   have hc : Function.Injective c := by
@@ -45,7 +45,7 @@ end
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {L₁ L₂ : Language} [L₁.Encodable]
   [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable] [L₂.Eq] [L₂.Finite] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
 
-lemma exists_isTableOf (π : DirectTranslation T L₂) : ∃ tbl : V, IsTableOf π tbl := by
+private lemma exists_isTableOf (π : DirectTranslation T L₂) : ∃ tbl : V, IsTableOf π tbl := by
   have : Fintype ((k : ℕ) × L₂.Func k) := Language.Finite.func
   have : Fintype ((k : ℕ) × L₂.Rel k) := Language.Finite.rel
   obtain ⟨r, hr⟩ := exists_nth_pair_encode_eq fun k (R : L₂.Rel k) ↦ (⌜(π.rel R).sentence⌝ : V)
@@ -100,10 +100,6 @@ abbrev interpretPullback : T ⊳ π.pullback where
 lemma provable_pullback_iff : π.pullback ⊢ σ ↔ T ⊢ π σ :=
   ⟨π.interpretPullback.sound, fun h ↦ Entailment.by_axm h⟩
 
-lemma theory_pullback : Theory.theory π.pullback = π.pullback := by
-  ext
-  simp [provable_pullback_iff]
-
 instance : U ⪯ π.pullback := Entailment.weakerThan_iff.mpr fun h ↦ Entailment.by_axm (π.sound h)
 
 instance [Entailment.Consistent T] : Entailment.Consistent π.pullback :=
@@ -132,17 +128,20 @@ include π
 A consistent theory directly interpreting an essentially undecidable theory is undecidable.
 - [Sve08, §1]
 -/
-theorem undecidable [U.EssentiallyUndecidable] [Entailment.Consistent T] :
+theorem undecidable [Entailment.EssentiallyUndecidable U fun _ ↦ True]
+    [Entailment.Consistent T] :
     Entailment.Undecidable T :=
   π.undecidable_of_undecidable_pullback <|
-    Theory.EssentiallyUndecidable.undecidable_of_consistent (T := U) _ inferInstance inferInstance
+    Entailment.EssentiallyUndecidable.essentially_undec (𝓢 := U) (P := fun _ ↦ True) _ inferInstance
+      inferInstance trivial
 
 /--
 A theory directly interpreting an essentially undecidable theory is essentially undecidable.
 - [Sve08, §1]
 -/
-theorem essentiallyUndecidable [U.EssentiallyUndecidable] : T.EssentiallyUndecidable where
-  undecidable_of_consistent T' hT _ :=
+theorem essentiallyUndecidable [Entailment.EssentiallyUndecidable U fun _ ↦ True] :
+    Entailment.EssentiallyUndecidable T fun _ ↦ True where
+  essentially_undec T' hT _ _ :=
     have : 𝗘𝗤 L₁ ⪯ T' := Entailment.WeakerThan.trans (inferInstanceAs (𝗘𝗤 L₁ ⪯ T)) hT
     (π.ofWeakerThanLeft (T' := T')).undecidable
 
@@ -155,8 +154,8 @@ axiomatizable essentially undecidable theory.
 theorem notInterprets_of_forall_finite_not_essentiallyUndecidable {L₁ L₂ : Language}
     [L₁.Encodable] [L₁.Primcodable] [L₁.LORDefinable] [L₁.Eq] [L₁.Finite] [L₂.Encodable]
     [L₂.Primcodable] [L₂.LORDefinable] [L₂.Eq] [L₂.Finite] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
-    {U : Theory L₂} [U.EssentiallyUndecidable] (hU : FiniteAxiomatizable U)
-    (h : ∀ F ⊆ T, F.Finite → ¬F.EssentiallyUndecidable) : T ⋫ U :=
+    {U : Theory L₂} [Entailment.EssentiallyUndecidable U fun _ ↦ True] (hU : FiniteAxiomatizable U)
+    (h : ∀ F ⊆ T, F.Finite → ¬Entailment.EssentiallyUndecidable F fun _ ↦ True) : T ⋫ U :=
   ⟨fun π ↦
     let ⟨F, hF, hfin, _, ⟨ρ⟩⟩ := π.exists_finite_subset hU
     h F hF hfin ρ.essentiallyUndecidable⟩

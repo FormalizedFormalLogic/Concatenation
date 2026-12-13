@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.Interpretability.Basic
+public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
 public import Concatenation.Semantics.Basic
 
 /-!

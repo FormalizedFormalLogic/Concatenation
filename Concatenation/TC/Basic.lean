@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
+public import AlphaCentauri.FirstOrder.Axiomatizability
 public import Concatenation.Semantics.Basic
 
 /-!

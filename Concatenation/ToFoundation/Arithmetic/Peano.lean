@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 
 /-!

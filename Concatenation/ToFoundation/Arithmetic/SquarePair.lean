@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing.Square
+public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Square
 public import Foundation.FirstOrder.Arithmetic.Definability.Definable
 
 /-! # Definability of the pairing $(x + y)^2 + x$ -/

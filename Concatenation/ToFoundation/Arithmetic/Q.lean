@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
 public import Concatenation.ToMathlib.Infinite
 
 /-! # Models of Robinson's arithmetic $\mathsf{Q}$ are infinite -/

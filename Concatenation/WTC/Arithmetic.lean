@@ -2,7 +2,7 @@ module
 
 public import Concatenation.TC.Interpretability
 public import Foundation.FirstOrder.Arithmetic.R0.Undecidability
-public import AlphaCentauri.Interpretability.R0
+public import AlphaCentauri.FirstOrder.Arithmetic.R0.Interpretability
 public import Concatenation.ToFoundation.Interpretability.Undecidability
 public import Concatenation.ToMathlib.FreeSemigroup
 public import Concatenation.WTC.Standard

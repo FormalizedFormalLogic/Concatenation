@@ -1,8 +1,8 @@
 module
 
-public import AlphaCentauri.Interpretability.Basic
+public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
 public import Concatenation.TC.Basic
-public import AlphaCentauri.Interpretability.LocallyFinitelySatisfiable
+public import AlphaCentauri.FirstOrder.LK.Interpretation.LocallyFinitelySatisfiable
 public import Concatenation.ToMathlib.Infinite
 
 /-!

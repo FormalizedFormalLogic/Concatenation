@@ -9,6 +9,7 @@ public import Concatenation.F.Interpretability
 public import Concatenation.Language
 public import Concatenation.OpenProblem
 public import Concatenation.OpenProblem.Attribute
+public import Concatenation.OpenProblems.BoundedFragments
 public import Concatenation.QT.Basic
 public import Concatenation.Semantics.AtomicPairing
 public import Concatenation.Semantics.Basic
@@ -27,6 +28,7 @@ public import Concatenation.TC.Sequence
 public import Concatenation.TC.Substring
 public import Concatenation.TC.TallyArithmetic
 public import Concatenation.TC.TallyMultiplication
+public import Concatenation.ToFoundation.AddCoding
 public import Concatenation.ToFoundation.Arithmetic.BijectiveBinary
 public import Concatenation.ToFoundation.Arithmetic.Peano
 public import Concatenation.ToFoundation.Arithmetic.Q

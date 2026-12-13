@@ -1,8 +1,8 @@
 module
 
-public import AlphaCentauri.Bootstrapping.Interpretability.Translation
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Translation
 public import Concatenation.ToFoundation.Decidability
-public import AlphaCentauri.Interpretability.LocallyFinitelySatisfiable
+public import AlphaCentauri.FirstOrder.LK.Interpretation.LocallyFinitelySatisfiable
 public import Foundation.FirstOrder.Incompleteness.Church
 
 /-!

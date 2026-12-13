@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.Interpretability.Basic
+public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
 public import Concatenation.Seq.Basic
 public import Foundation.FirstOrder.Arithmetic.R.Basic
 public import Concatenation.ToFoundation.Arithmetic.R0.Representation

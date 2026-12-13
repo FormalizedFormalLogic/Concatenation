@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Syntax.Classical.Coding
+public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax
 public import Foundation.FirstOrder.Incompleteness.Church

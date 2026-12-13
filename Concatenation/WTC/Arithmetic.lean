@@ -1,11 +1,14 @@
 module
 
 public import Concatenation.TC.Interpretability
+public import Foundation.FirstOrder.Arithmetic.R.Basic
 public import Foundation.FirstOrder.Arithmetic.R0.Undecidability
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Interpretability
+public import Concatenation.ToFoundation.Interpretability.BiInterpretation
 public import Concatenation.ToFoundation.Interpretability.Undecidability
 public import Concatenation.ToMathlib.FreeSemigroup
 public import Concatenation.WTC.Standard
+import Concatenation.OpenProblem
 
 /-!
 # Mutual interpretability of $\mathsf{WTC}$ and $\mathsf{R}_0$
@@ -829,5 +832,19 @@ theorem WTC.nonempty_interpretation_iff_locallyFinitelySatisfiable (hT : REPred 
     (R0.nonempty_interpretation_iff_locallyFinitelySatisfiable hT)
 
 end interpretability
+
+/--
+Are $\mathsf{R}$ and $\mathsf{WTC}$,
+which are mutually interpretable by the cited theorem, bi-interpretable?
+- [HH14, Theorem 1]
+-/
+open_problem R_biInterpretable_WTC := Nonempty (BiInterpretation 𝗥 𝗪𝗧𝗖)
+
+/--
+Are $\mathsf{R}$ and $\mathsf{WTC}$,
+which are mutually interpretable by the cited theorem, definitionally equivalent?
+- [HH14, Theorem 1]
+-/
+open_problem R_definitionallyEquivalent_WTC := Nonempty (DefinitionalEquivalence 𝗥 𝗪𝗧𝗖)
 
 end FFL.FirstOrder.Concatenation

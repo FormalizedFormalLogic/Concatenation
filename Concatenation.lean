@@ -37,6 +37,7 @@ public import Concatenation.ToFoundation.Arithmetic.SquarePair
 public import Concatenation.ToFoundation.Coding
 public import Concatenation.ToFoundation.Concat
 public import Concatenation.ToFoundation.Decidability
+public import Concatenation.ToFoundation.Interpretability.BiInterpretation
 public import Concatenation.ToFoundation.Interpretability.Undecidability
 public import Concatenation.ToFoundation.PrenexDefinable
 public import Concatenation.ToMathlib.AtomicPairing

@@ -546,7 +546,7 @@ lemma isPairSeq_append_pairOf (hr : IsPairSeq r) : IsPairSeq (r ++ pairOf a b ++
   rintro v ⟨-, hv, h⟩
   simp only [Concatenation.append_assoc r] at h
   rcases isSubstring_append_pairOf_cases ha hb h with h | ⟨z₁, hz₁, h⟩
-  · exact hr.2 v ⟨hr.isSeq, hv, h⟩
+  · exact hr.isPair v ⟨hr.isSeq, hv, h⟩
   have h' : z₁ ++ pairOf a b = 0 ++ 0 ++ v := by
     apply isAtom_zero.append_right_cancel
     apply isAtom_zero.append_right_cancel
@@ -604,7 +604,7 @@ lemma IsPairSeq.of_append_pairOf (hs : IsPairSeq (k ++ 0 ++ 0 ++ pairOf a b ++ 0
         · exact zero_ne_append _ _ (isAtom_zero.append_right_cancel h).symm
       · exact hk.append_congr.append_congr
     · exact fun t ht h ↦ hs.isSeq.eq_of_isTally t ht (h.trans hsub)
-  exact ⟨hseq, fun v ⟨_, hv, h⟩ ↦ hs.2 v ⟨hs.isSeq, hv, h.trans hsub⟩⟩
+  exact ⟨hseq, fun v ⟨_, hv, h⟩ ↦ hs.isPair v ⟨hs.isSeq, hv, h.trans hsub⟩⟩
 
 lemma IsLast.exists_eq_append (h : IsLast u z) : ∃ k, k ◧ 0 ++ 0 ++ u ∧ z = k ++ 0 ++ 0 := by
   rcases h with rfl | ⟨k, rfl⟩

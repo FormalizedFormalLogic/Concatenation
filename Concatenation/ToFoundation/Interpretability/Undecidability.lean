@@ -154,7 +154,8 @@ axiomatizable essentially undecidable theory.
 theorem notInterprets_of_forall_finite_not_essentiallyUndecidable {L₁ L₂ : Language}
     [L₁.Encodable] [L₁.Primcodable] [L₁.LORDefinable] [L₁.Eq] [L₁.Finite] [L₂.Encodable]
     [L₂.Primcodable] [L₂.LORDefinable] [L₂.Eq] [L₂.Finite] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
-    {U : Theory L₂} [Entailment.EssentiallyUndecidable U fun _ ↦ True] (hU : FiniteAxiomatizable U)
+    {U : Theory L₂} [Entailment.EssentiallyUndecidable U fun _ ↦ True]
+    (hU : Entailment.FiniteAxiomatizable U)
     (h : ∀ F ⊆ T, F.Finite → ¬Entailment.EssentiallyUndecidable F fun _ ↦ True) : T ⋫ U :=
   ⟨fun π ↦
     let ⟨F, hF, hfin, _, ⟨ρ⟩⟩ := π.exists_finite_subset hU

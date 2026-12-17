@@ -49,7 +49,7 @@ lemma TC.finite : (𝗧𝗖 : ConcatenationTheory).Finite := by
     | oneNeConcat => exact .inr <| .inr <| .inr <| .inr <| .inl rfl
     | zeroNeOne => exact .inr <| .inr <| .inr <| .inr <| .inr rfl
 
-lemma TC.finiteAxiomatizable : FiniteAxiomatizable 𝗧𝗖 := .of_finite TC.finite
+lemma TC.finiteAxiomatizable : Entailment.FiniteAxiomatizable 𝗧𝗖 := .of_finite TC.finite
 
 section TC
 

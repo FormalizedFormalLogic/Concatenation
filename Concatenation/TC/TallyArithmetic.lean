@@ -35,16 +35,17 @@ relation.
 noncomputable instance : ORingStructure (TallyNumber V) where
   zero := ⟨∅, by simp⟩
   one := ⟨1, TCEmpty.isTally_one⟩
-  add a b := ⟨a.1 ++ b.1, TCEmpty.isTally_append a.2 b.2⟩
-  mul a b := ⟨(exists_isTallyMul a.2 b.2).choose, (exists_isTallyMul a.2 b.2).choose_spec.isTally⟩
-  lt a b := IsProperPrefix a.1 b.1
+  add a b := ⟨a.val ++ b.val, TCEmpty.isTally_append a.property b.property⟩
+  mul a b := ⟨(exists_isTallyMul a.property b.property).choose,
+    (exists_isTallyMul a.property b.property).choose_spec.isTally⟩
+  lt a b := IsProperPrefix a.val b.val
 
 namespace TallyNumber
 
 variable {a b c : TallyNumber V}
 
 omit [V↓[ℒ⌢ₑ] ⊧* TCISigma 1] in
-lemma ext_iff' : a = b ↔ a.1 = b.1 := Subtype.ext_iff
+lemma ext_iff' : a = b ↔ a.val = b.val := Subtype.ext_iff
 
 omit [V↓[ℒ⌢ₑ] ⊧* TCISigma 1] in
 lemma exists_iff {P : TallyNumber V → Prop} : (∃ a, P a) ↔ ∃ x, ∃ hx : IsTally 1 x, P ⟨x, hx⟩ :=
@@ -55,21 +56,21 @@ lemma forall_iff {P : TallyNumber V → Prop} : (∀ a, P a) ↔ ∀ x, ∀ hx :
   Subtype.forall
 
 @[simp]
-lemma val_zero : (0 : TallyNumber V).1 = ∅ := rfl
+lemma val_zero : (0 : TallyNumber V).val = ∅ := rfl
 
 @[simp]
-lemma val_one : (1 : TallyNumber V).1 = 1 := rfl
+lemma val_one : (1 : TallyNumber V).val = 1 := rfl
 
 @[simp]
-lemma val_add (a b : TallyNumber V) : (a + b).1 = a.1 ++ b.1 := rfl
+lemma val_add (a b : TallyNumber V) : (a + b).val = a.val ++ b.val := rfl
 
-lemma isTallyMul_val_mul (a b : TallyNumber V) : IsTallyMul a.1 b.1 (a * b).1 :=
-  (exists_isTallyMul a.2 b.2).choose_spec
+lemma isTallyMul_val_mul (a b : TallyNumber V) : IsTallyMul a.val b.val (a * b).val :=
+  (exists_isTallyMul a.property b.property).choose_spec
 
-lemma val_mul_eq_iff {z : V} : (a * b).1 = z ↔ IsTallyMul a.1 b.1 z :=
+lemma val_mul_eq_iff {z : V} : (a * b).val = z ↔ IsTallyMul a.val b.val z :=
   ⟨fun h ↦ h ▸ isTallyMul_val_mul a b, fun h ↦ (isTallyMul_val_mul a b).unique h⟩
 
-lemma lt_iff : a < b ↔ IsProperPrefix a.1 b.1 := Iff.rfl
+lemma lt_iff : a < b ↔ IsProperPrefix a.val b.val := Iff.rfl
 
 end TallyNumber
 
@@ -87,13 +88,13 @@ The graph of the value of an arithmetic term on the tallies has a $\Sigma_1$ def
 -/
 lemma exists_termGraph (t : Semiterm ℒₒᵣ ξ k) (f : ξ → TallyNumber V) :
     ∃ G : (Fin (k + 1) → V) → Prop, PrenexDefinable ℬₛ 𝚺 1 G ∧
-      ∀ (v : Fin k → TallyNumber V) (y : V), G (y :> fun i ↦ (v i).1) ↔ y = (t.val v f).1 := by
+      ∀ (v : Fin k → TallyNumber V) (y : V), G (y :> fun i ↦ (v i).val) ↔ y = (t.val v f).val := by
   have : Nonempty V := ⟨∅⟩
   induction t with
   | bvar i =>
     exact ⟨_, .of_delta0 (definable_eq_term #0 #i.succ), fun v y ↦ by simp⟩
   | fvar x =>
-    exact ⟨_, .of_delta0 (definable_eq_term #0 &(f x).1), fun v y ↦ by simp⟩
+    exact ⟨_, .of_delta0 (definable_eq_term #0 &(f x).val), fun v y ↦ by simp⟩
   | func g ts ih =>
     cases g with
     | zero => exact ⟨_, .of_delta0 (definable_eq_term #0 ‘⋆’), fun v y ↦ by simp; rfl⟩
@@ -121,7 +122,7 @@ lemma exists_termGraph (t : Semiterm ℒₒᵣ ξ k) (f : ξ → TallyNumber V) 
               prenexDefinable_isTallyMul.retraction ![1, 0, 2]).of_iff fun w ↦ ?_
         simp [Matrix.fun_vecCons_apply]
       · simp only [Matrix.cons_val_zero, Matrix.cons_val_succ, H₁, H₂]
-        change _ ↔ y = ((ts 0).val v f * (ts 1).val v f).1
+        change _ ↔ y = ((ts 0).val v f * (ts 1).val v f).val
         constructor
         · rintro ⟨_, _, rfl, rfl, h⟩
           exact (TallyNumber.val_mul_eq_iff.mpr h).symm
@@ -132,7 +133,7 @@ lemma exists_termGraph (t : Semiterm ℒₒᵣ ξ k) (f : ξ → TallyNumber V) 
 private lemma exists_prenexDefinable_terms (t₁ t₂ : Semiterm ℒₒᵣ ξ k) (f : ξ → TallyNumber V)
     {R : V → V → Prop} (hR : PrenexDefinable ℬₛ 𝚺 1 fun v : Fin 2 → V ↦ R (v 0) (v 1)) :
     ∃ Q : (Fin k → V) → Prop, PrenexDefinable ℬₛ 𝚺 1 Q ∧ ∀ v : Fin k → TallyNumber V,
-      (Q fun i ↦ (v i).1) ↔ R (t₁.val v f).1 (t₂.val v f).1 := by
+      (Q fun i ↦ (v i).val) ↔ R (t₁.val v f).val (t₂.val v f).val := by
   obtain ⟨G₁, hG₁, H₁⟩ := exists_termGraph t₁ f
   obtain ⟨G₂, hG₂, H₂⟩ := exists_termGraph t₂ f
   refine ⟨fun w ↦ ∃ y₁, ∃ y₂, G₁ (y₁ :> w) ∧ G₂ (y₂ :> w) ∧ R y₁ y₂, ?_, fun v ↦ ?_⟩
@@ -149,7 +150,7 @@ A bounded arithmetic formula is $\Sigma_1$ on the tallies.
 lemma exists_prenexDefinable_of_closure {φ : Semiformula ℒₒᵣ ξ k} (hφ : ℬ[<, ℒₒᵣ].Closure φ)
     (f : ξ → TallyNumber V) :
     ∃ Q : (Fin k → V) → Prop, PrenexDefinable ℬₛ 𝚺 1 Q ∧
-      ∀ v : Fin k → TallyNumber V, (Q fun i ↦ (v i).1) ↔ φ.Eval v f := by
+      ∀ v : Fin k → TallyNumber V, (Q fun i ↦ (v i).val) ↔ φ.Eval v f := by
   have : Nonempty V := ⟨∅⟩
   induction hφ with
   | verum => exact ⟨fun _ ↦ True, .of_delta0 (by simp), by simp⟩
@@ -197,22 +198,22 @@ lemma exists_prenexDefinable_of_closure {φ : Semiformula ℒₒᵣ ξ k} (hφ :
         fun u ↦ by simp [Matrix.fun_vecCons_apply])
     refine ⟨fun w ↦ ∃ b, G (b :> w) ∧ C (b :> w),
       PrenexDefinable.exs_Sigma1 (PrenexDefinable.and_Sigma1 hG hC), fun v ↦ ?_⟩
-    have HC' := HC ((t.val v f).1 :> fun i ↦ (v i).1) (t.val v f).2
+    have HC' := HC ((t.val v f).val :> fun i ↦ (v i).val) (t.val v f).property
     simp only [Matrix.cons_val_zero, Matrix.cons_val_succ] at HC'
     rw [key]
     constructor
     · rintro ⟨b, hb, hc⟩ x hx
       obtain rfl := (HG v b).mp hb
-      have hx' := (TCISigma.isSubstring_and_ne_iff (t.val v f).2).mpr ⟨x.2, hx⟩
-      rcases HC'.mp hc x.1 hx'.1 with h | h
+      have hx' := (TCISigma.isSubstring_and_ne_iff (t.val v f).property).mpr ⟨x.property, hx⟩
+      rcases HC'.mp hc x.val hx'.1 with h | h
       · exact (HQ (x :> v)).mp <|
           cast (congrArg Q (Matrix.fun_vecCons_apply Subtype.val x v).symm) h
       · exact absurd h hx'.2
     · intro h
       refine ⟨_, (HG v _).mpr rfl, HC'.mpr fun y hy ↦ ?_⟩
-      by_cases hyb : y = (t.val v f).1
+      by_cases hyb : y = (t.val v f).val
       · exact .inr hyb
-      · obtain ⟨ty, hlt⟩ := (TCISigma.isSubstring_and_ne_iff (t.val v f).2).mp ⟨hy, hyb⟩
+      · obtain ⟨ty, hlt⟩ := (TCISigma.isSubstring_and_ne_iff (t.val v f).property).mp ⟨hy, hyb⟩
         have := (HQ ((⟨y, ty⟩ : TallyNumber V) :> v)).mpr (h ⟨y, ty⟩ hlt)
         exact .inl <| cast (congrArg Q (Matrix.fun_vecCons_apply Subtype.val _ v)) this
   | @bexs k R φ t hR ht _ ih =>
@@ -233,12 +234,12 @@ lemma exists_prenexDefinable_of_closure {φ : Semiformula ℒₒᵣ ξ k} (hφ :
     constructor
     · rintro ⟨b, hb, x, hx, hxb, hne⟩
       obtain rfl := (HG v b).mp hb
-      obtain ⟨tx, hlt⟩ := (TCISigma.isSubstring_and_ne_iff (t.val v f).2).mp ⟨hxb, hne⟩
+      obtain ⟨tx, hlt⟩ := (TCISigma.isSubstring_and_ne_iff (t.val v f).property).mp ⟨hxb, hne⟩
       refine ⟨⟨x, tx⟩, hlt, (HQ (⟨x, tx⟩ :> v)).mp ?_⟩
       exact cast (congrArg Q (Matrix.fun_vecCons_apply Subtype.val _ v).symm) hx
     · rintro ⟨x, hx, h⟩
-      have hx' := (TCISigma.isSubstring_and_ne_iff (t.val v f).2).mpr ⟨x.2, hx⟩
-      exact ⟨_, (HG v _).mpr rfl, x.1,
+      have hx' := (TCISigma.isSubstring_and_ne_iff (t.val v f).property).mpr ⟨x.property, hx⟩
+      exact ⟨_, (HG v _).mpr rfl, x.val,
         cast (congrArg Q (Matrix.fun_vecCons_apply Subtype.val x v)) ((HQ (x :> v)).mpr h),
         hx'.1, hx'.2⟩
 
@@ -250,12 +251,12 @@ on the tallies.
 lemma exists_prenexDefinable_of_prenex (Γ : Polarity) (s : ℕ)
     (φ : ℬ[<, ℒₒᵣ].Prenex Γ (s + 1) ξ k) (f : ξ → TallyNumber V) :
     ∃ Q : (Fin k → V) → Prop, PrenexDefinable ℬₛ Γ (s + 1) Q ∧
-      ∀ v : Fin k → TallyNumber V, (Q fun i ↦ (v i).1) ↔ φ.val.Eval v f := by
+      ∀ v : Fin k → TallyNumber V, (Q fun i ↦ (v i).val) ↔ φ.val.Eval v f := by
   have : Nonempty V := ⟨∅⟩
   have hT : 𝚺-[ℬₛ, 0].Definable fun w : Fin (k + 1) → V ↦ IsTally 1 (w 0) :=
     isTally_one_definable.retraction ![0]
   have hcons (x : TallyNumber V) (v : Fin k → TallyNumber V) :
-      (fun i ↦ ((x :> v) i).1) = x.1 :> fun i ↦ (v i).1 :=
+      (fun i ↦ ((x :> v) i).val) = x.val :> fun i ↦ (v i).val :=
     Matrix.fun_vecCons_apply Subtype.val x v
   induction s generalizing k Γ with
   | zero =>
@@ -321,11 +322,11 @@ lemma TallyNumber.models_inductionScheme (n : ℕ) [V↓[ℒ⌢ₑ] ⊧* TCISigm
     (TallyNumber V)↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1)) := by
   apply Semantics.modelsSet_iff.mpr
   rintro _ ⟨_, ⟨ψ, rfl⟩, rfl⟩
-  have hv (a : TallyNumber V) : (fun i ↦ (![a] i).1) = ![a.1] :=
+  have hv (a : TallyNumber V) : (fun i ↦ (![a] i).val) = ![a.val] :=
     funext fun i ↦ by fin_cases i; rfl
   have key : ∀ f : ℕ → TallyNumber V, ∃ Q : (Fin 1 → V) → Prop,
       PrenexDefinable (substringBounding ℒ⌢ₑ) 𝚺 (n + 1) Q ∧
-        ∀ a : TallyNumber V, Q ![a.1] ↔ ψ.val.Eval ![a] f := fun f ↦
+        ∀ a : TallyNumber V, Q ![a.val] ↔ ψ.val.Eval ![a] f := fun f ↦
     let ⟨Q, hQ, HQ⟩ := exists_prenexDefinable_of_prenex 𝚺 n ψ f
     ⟨Q, hQ, fun a ↦ by rw [← hv, HQ]⟩
   generalize ψ.val = φ at key
@@ -337,7 +338,7 @@ lemma TallyNumber.models_inductionScheme (n : ℕ) [V↓[ℒ⌢ₑ] ⊧* TCISigm
   obtain ⟨Q, hQ, H⟩ := key f
   have := TCISigma.tally_induction (s := n + 1) (P := fun y ↦ Q ![y])
     (hQ.of_iff fun v ↦ by rw [← Matrix.fun_eq_vec_one]) ((H 0).mpr h₀)
-    (fun y hy h ↦ (H (⟨y, hy⟩ + 1)).mpr (hs _ ((H ⟨y, hy⟩).mp h))) x.1 x.2
+    (fun y hy h ↦ (H (⟨y, hy⟩ + 1)).mpr (hs _ ((H ⟨y, hy⟩).mp h))) x.val x.property
   exact (H x).mp this
 
 namespace TallyNumber
@@ -360,36 +361,38 @@ protected lemma add_assoc (a b c : TallyNumber V) : a + b + c = a + (b + c) :=
   ext_iff'.mpr <| by simp [TCEmpty.append_assoc]
 
 protected lemma add_comm (a b : TallyNumber V) : a + b = b + a :=
-  ext_iff'.mpr <| by simpa using TCISigma.append_comm a.2 b.2
+  ext_iff'.mpr <| by simpa using TCISigma.append_comm a.property b.property
 
-lemma ne_zero_iff : a ≠ 0 ↔ a.1 ≠ ∅ := by simp [ext_iff']
+lemma ne_zero_iff : a ≠ 0 ↔ a.val ≠ ∅ := by simp [ext_iff']
 
 lemma exists_add_eq_of_lt (h : a < b) : ∃ c < b + 1, a + c = b := by
   obtain ⟨z, hz, hb⟩ := h
-  have tz : IsTally 1 z := TCEmpty.isTally_of_isSubstring b.2 (hb ▸ isSubstring_append_right _ _)
-  refine ⟨⟨z, tz⟩, ⟨a.1 ++ 1, fun h ↦ TCEmpty.one_ne_empty
+  have tz : IsTally 1 z :=
+    TCEmpty.isTally_of_isSubstring b.property (hb ▸ isSubstring_append_right _ _)
+  refine ⟨⟨z, tz⟩, ⟨a.val ++ 1, fun h ↦ TCEmpty.one_ne_empty
     (TCEmpty.eq_empty_of_append_eq_empty h).2, ?_⟩, ext_iff'.mpr hb.symm⟩
-  simp [hb, ← TCEmpty.append_assoc, TCISigma.append_comm a.2 tz]
+  simp [hb, ← TCEmpty.append_assoc, TCISigma.append_comm a.property tz]
 
 lemma zero_le (a : TallyNumber V) : 0 = a ∨ 0 < a := by
-  by_cases h : a.1 = ∅
+  by_cases h : a.val = ∅
   · exact .inl (ext_iff'.mpr h.symm)
-  · exact .inr ⟨a.1, h, by simp⟩
+  · exact .inr ⟨a.val, h, by simp⟩
 
 lemma zero_lt_one : (0 : TallyNumber V) < 1 := ⟨1, TCEmpty.one_ne_empty, by simp⟩
 
 lemma one_le_of_zero_lt (h : 0 < a) : 1 = a ∨ 1 < a := by
   obtain ⟨z, hz, ha⟩ := h
   simp only [val_zero, TCEmpty.empty_append] at ha
-  obtain ⟨x, tx, hx⟩ := TCISigma.eq_append_one_of_ne_empty a.2 (ha ▸ hz)
+  obtain ⟨x, tx, hx⟩ := TCISigma.eq_append_one_of_ne_empty a.property (ha ▸ hz)
   by_cases hx' : x = ∅
   · exact .inl (ext_iff'.mpr (by simp [hx, hx']))
   · exact .inr ⟨x, hx', by simp [hx, TCISigma.append_comm tx TCEmpty.isTally_one]⟩
 
 lemma add_lt_add (h : a < b) (c : TallyNumber V) : a + c < b + c := by
   obtain ⟨z, hz, hb⟩ := h
-  have tz : IsTally 1 z := TCEmpty.isTally_of_isSubstring b.2 (hb ▸ isSubstring_append_right _ _)
-  exact ⟨z, hz, by simp [hb, TCEmpty.append_assoc, TCISigma.append_comm tz c.2]⟩
+  have tz : IsTally 1 z :=
+    TCEmpty.isTally_of_isSubstring b.property (hb ▸ isSubstring_append_right _ _)
+  exact ⟨z, hz, by simp [hb, TCEmpty.append_assoc, TCISigma.append_comm tz c.property]⟩
 
 lemma lt_irrefl (a : TallyNumber V) : ¬a < a := fun ⟨_, hz, h⟩ ↦
   hz (TCISigma.eq_empty_of_append_eq_self h.symm)
@@ -401,7 +404,7 @@ lemma lt_trans (hab : a < b) (hbc : b < c) : a < c := by
     by simp [hc, hb, TCEmpty.append_assoc]⟩
 
 lemma lt_tri (a b : TallyNumber V) : a < b ∨ a = b ∨ b < a := by
-  rcases TCISigma.exists_append_eq_or_exists_append_eq a.2 b.2 with ⟨z, h⟩ | ⟨z, h⟩
+  rcases TCISigma.exists_append_eq_or_exists_append_eq a.property b.property with ⟨z, h⟩ | ⟨z, h⟩
   · by_cases hz : z = ∅
     · exact .inr <| .inl <| ext_iff'.mpr (by simpa [hz] using h)
     · exact .inl ⟨z, hz, h.symm⟩
@@ -410,10 +413,10 @@ lemma lt_tri (a b : TallyNumber V) : a < b ∨ a = b ∨ b < a := by
     · exact .inr <| .inr ⟨z, hz, h.symm⟩
 
 protected lemma mul_zero (a : TallyNumber V) : a * 0 = 0 :=
-  ext_iff'.mpr <| val_mul_eq_iff.mpr (isTallyMul_empty a.2)
+  ext_iff'.mpr <| val_mul_eq_iff.mpr (isTallyMul_empty a.property)
 
 protected lemma zero_mul (a : TallyNumber V) : 0 * a = 0 :=
-  ext_iff'.mpr <| val_mul_eq_iff.mpr ⟨∅, by simp, a.2, by simp, .inl ⟨.inl rfl, rfl⟩⟩
+  ext_iff'.mpr <| val_mul_eq_iff.mpr ⟨∅, by simp, a.property, by simp, .inl ⟨.inl rfl, rfl⟩⟩
 
 lemma mul_add_one (a b : TallyNumber V) : a * (b + 1) = a * b + a :=
   ext_iff'.mpr <| val_mul_eq_iff.mpr (isTallyMul_val_mul a b).append_one
@@ -456,16 +459,16 @@ lemma mul_lt_mul (h : a < b) (hc : 0 < c) : a * c < b * c := by
   obtain ⟨d, -, rfl⟩ := exists_add_eq_of_lt h
   have hd : d ≠ 0 := fun hd ↦ lt_irrefl a (by simpa [hd, TallyNumber.add_zero] using h)
   obtain rfl | ⟨c', rfl⟩ : c = 0 ∨ ∃ c', c = c' + 1 := by
-    by_cases hc₀ : c.1 = ∅
+    by_cases hc₀ : c.val = ∅
     · exact .inl (ext_iff'.mpr hc₀)
-    · obtain ⟨x, tx, hx⟩ := TCISigma.eq_append_one_of_ne_empty c.2 hc₀
+    · obtain ⟨x, tx, hx⟩ := TCISigma.eq_append_one_of_ne_empty c.property hc₀
       exact .inr ⟨⟨x, tx⟩, ext_iff'.mpr hx⟩
   · exact absurd hc (lt_irrefl 0)
   have e : (a + d) * (c' + 1) = a * (c' + 1) + (d * c' + d) := by
     rw [TallyNumber.mul_comm, TallyNumber.mul_add, TallyNumber.mul_comm _ a,
       TallyNumber.mul_comm _ d, mul_add_one d]
   rw [e]
-  refine ⟨(d * c' + d).1, ?_, rfl⟩
+  refine ⟨(d * c' + d).val, ?_, rfl⟩
   simpa using fun h ↦ (ne_zero_iff.mp hd) (TCEmpty.eq_empty_of_append_eq_empty h).2
 
 end TallyNumber
@@ -586,8 +589,8 @@ variable [V↓[ℒ⌢ₑ] ⊧* TCISigma 1] [V↓[ℒ⌢ₑ] ⊧* TCISigma (n + 1
 
 /-- The tallies of `V` are the elements of the model of `tallyTranslation`. -/
 def equiv : TallyNumber V ≃ (tallyTranslation n).Model V where
-  toFun a := ⟨a.1, dom_iff.mpr a.2⟩
-  invFun x := ⟨x.1, dom_iff.mp x.dom⟩
+  toFun a := ⟨a.val, dom_iff.mpr a.property⟩
+  invFun x := ⟨x.val, dom_iff.mp x.dom⟩
 
 lemma struc_eq : Model.struc (tallyTranslation n) V = Tarski.Structure.ofEquiv equiv := by
   apply Tarski.Structure.ext

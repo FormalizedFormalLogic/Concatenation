@@ -94,9 +94,9 @@ lemma append_assoc_of_isSubstring (hu : u.length ≤ N + 1)
     (h : IsSubstring (a ++ b ++ c) (string u hu) ∨ IsSubstring (a ++ (b ++ c)) (string u hu)) :
     a ++ b ++ c = a ++ (b ++ c) := by
   have hc {a b : PrePairing N} {w : {u : FreeSemigroup Bool // u.length ≤ N + 1}}
-      (h : a ++ b = string w.1 w.2) : ∃ x y : {u : FreeSemigroup Bool // u.length ≤ N + 1},
-        a = string x.1 x.2 ∧ b = string y.1 y.2 := by
-    obtain ⟨x, y, hx, hy, rfl, rfl, -⟩ := exists_of_append_eq w.2 h
+      (h : a ++ b = string w.val w.property) : ∃ x y : {u : FreeSemigroup Bool // u.length ≤ N + 1},
+        a = string x.val x.property ∧ b = string y.val y.property := by
+    obtain ⟨x, y, hx, hy, rfl, rfl, -⟩ := exists_of_append_eq w.property h
     exact ⟨⟨x, hx⟩, ⟨y, hy⟩, rfl, rfl⟩
   rcases h with h | h <;> obtain ⟨⟨v, hv⟩, h⟩ := h.exists_eq_of_append_eq (w := ⟨u, hu⟩) hc
   exacts [append_assoc_of_eq_string hv <| .inl h, append_assoc_of_eq_string hv <| .inr h]
@@ -212,7 +212,7 @@ def string (x : FreeSemigroup Bool) (hx : x.length ≤ N + 1) : Pairing N := ⟨
 instance : ConcatenationStructure (Pairing N) where
   zero := string 0 <| by simp [zero_eq_of_false]
   one := string 1 <| by simp [one_eq_of_true]
-  append a b := ⟨a.1 ++ b.1, PrePairing.good_append a.2 b.2⟩
+  append a b := ⟨a.val ++ b.val, PrePairing.good_append a.good b.good⟩
 
 instance : Nonempty (Pairing N) := ⟨0⟩
 
@@ -231,8 +231,8 @@ lemma string_append_string (hx : x.length ≤ N + 1) (hy : y.length ≤ N + 1)
 /-- A product is a concatenation of strings or a formal pair. -/
 lemma append_eq (a b : Pairing N) :
     (∃ x y hx hy h, a = string x hx ∧ b = string y hy ∧ a ++ b = string (x * y) h) ∨
-      (a ++ b).1 = .pair a.1 b.1 := by
-  rcases PrePairing.append_eq a.1 b.1 with ⟨x, y, hx, hy, h, ha, hb, hab⟩ | h
+      (a ++ b).val = .pair a.val b.val := by
+  rcases PrePairing.append_eq a.val b.val with ⟨x, y, hx, hy, h, ha, hb, hab⟩ | h
   · exact .inl ⟨x, y, hx, hy, h, Pairing.ext ha, Pairing.ext hb, Pairing.ext hab⟩
   · exact .inr h
 
@@ -241,10 +241,11 @@ lemma exists_of_append_eq (hu : u.length ≤ N + 1) (h : a ++ b = string u hu) :
   obtain ⟨x, y, hx, hy, ha, hb, rfl⟩ := PrePairing.exists_of_append_eq hu (congrArg Pairing.val h)
   exact ⟨x, y, hx, hy, Pairing.ext ha, Pairing.ext hb, rfl⟩
 
-lemma isSubstring_val (h : IsSubstring a b) : IsSubstring a.1 b.1 := by
+lemma isSubstring_val (h : IsSubstring a b) : IsSubstring a.val b.val := by
   rcases h with rfl | ⟨u, rfl⟩ | ⟨v, rfl⟩ | ⟨u, v, rfl⟩ | ⟨u, v, rfl⟩
-  exacts [.inl rfl, .inr <| .inl ⟨u.1, rfl⟩, .inr <| .inr <| .inl ⟨v.1, rfl⟩,
-    .inr <| .inr <| .inr <| .inl ⟨u.1, v.1, rfl⟩, .inr <| .inr <| .inr <| .inr ⟨u.1, v.1, rfl⟩]
+  exacts [.inl rfl, .inr <| .inl ⟨u.val, rfl⟩, .inr <| .inr <| .inl ⟨v.val, rfl⟩,
+    .inr <| .inr <| .inr <| .inl ⟨u.val, v.val, rfl⟩,
+    .inr <| .inr <| .inr <| .inr ⟨u.val, v.val, rfl⟩]
 
 lemma append_assoc_of_isSubstring (hu : u.length ≤ N + 1)
     (h : IsSubstring (a ++ b ++ c) (string u hu) ∨ IsSubstring (a ++ (b ++ c)) (string u hu)) :
@@ -255,9 +256,9 @@ lemma editor (h : a ++ b = c ++ d) :
     (a = c ∧ b = d) ∨ ∃ w, (a ++ w = c ∧ b = w ++ d) ∨ (a = c ++ w ∧ w ++ b = d) := by
   rcases PrePairing.editor (congrArg Pairing.val h) with ⟨h₁, h₂⟩ | ⟨w, ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩⟩
   · exact .inl ⟨Pairing.ext h₁, Pairing.ext h₂⟩
-  · have hw : w.Good := (PrePairing.good_of_append (h₁ ▸ c.2)).2
+  · have hw : w.Good := (PrePairing.good_of_append (h₁ ▸ c.good)).2
     exact .inr ⟨⟨w, hw⟩, .inl ⟨Pairing.ext h₁, Pairing.ext h₂⟩⟩
-  · have hw : w.Good := (PrePairing.good_of_append (h₂ ▸ d.2)).1
+  · have hw : w.Good := (PrePairing.good_of_append (h₂ ▸ d.good)).1
     exact .inr ⟨⟨w, hw⟩, .inr ⟨Pairing.ext h₁, Pairing.ext h₂⟩⟩
 
 lemma append_ne_string (hu : u.length = 1) (hu' : u.length ≤ N + 1) : a ++ b ≠ string u hu' :=
@@ -278,12 +279,12 @@ lemma ofFreeSemigroup_eq (hu : u.length ≤ N + 1) :
   cases b <;> rfl
 
 /-- The number of letters. -/
-def size (a : Pairing N) : ℕ := a.1.size
+def size (a : Pairing N) : ℕ := a.val.size
 
 lemma size_append (a b : Pairing N) : (a ++ b).size = a.size + b.size :=
-  PrePairing.size_append a.1 b.1
+  PrePairing.size_append a.val b.val
 
-lemma size_pos (a : Pairing N) : 0 < a.size := PrePairing.size_pos a.1
+lemma size_pos (a : Pairing N) : 0 < a.size := PrePairing.size_pos a.val
 
 private lemma exists_string_or_append (a : Pairing N) :
     (∃ x hx, a = string x hx) ∨ ∃ b c, a = b ++ c := by
@@ -327,7 +328,7 @@ lemma mem_short {u : FreeSemigroup Bool} : u ∈ short N ↔ u.length ≤ N + 1 
 
 /-- `x` is the value of a string of length at most `N + 1`. -/
 def IsShort (N : ℕ) (x : V) : Prop :=
-  ∃ u : {u : FreeSemigroup Bool // u.length ≤ N + 1}, x = ofFreeSemigroup u.1
+  ∃ u : {u : FreeSemigroup Bool // u.length ≤ N + 1}, x = ofFreeSemigroup u.val
 
 /-- `x` is the value of a string of length at most `N + 1`. -/
 noncomputable def isShort (N : ℕ) : Semisentence ℒ⌢ 1 := isOneOf (short N)
@@ -458,7 +459,7 @@ instance : (PairingTheory N).RE :=
 
 instance : (Pairing N)↓[ℒ⌢] ⊧* PairingTheory N := models_theory_iff.mpr <| by
   have hsh (a : Pairing N) : IsShort N a ↔ ∃ x hx, a = Pairing.string x hx :=
-    ⟨fun ⟨u, hu⟩ ↦ ⟨u.1, u.2, hu.trans (Pairing.ofFreeSemigroup_eq u.2)⟩,
+    ⟨fun ⟨u, hu⟩ ↦ ⟨u.val, u.property, hu.trans (Pairing.ofFreeSemigroup_eq u.property)⟩,
       fun ⟨x, hx, h⟩ ↦ ⟨⟨x, hx⟩, h.trans (Pairing.ofFreeSemigroup_eq hx).symm⟩⟩
   rintro σ (hσ | ⟨k, rfl⟩)
   · cases hσ with
@@ -518,19 +519,20 @@ instance : (Pairing N)↓[ℒ⌢] ⊧* PairingTheory N := models_theory_iff.mpr 
 /-- A model of `PairingTheory N` is an atomic pairing whose atoms are the short strings. -/
 noncomputable def atomicPairing (N : ℕ) (V : Type*) [ConcatenationStructure V]
     [hV : V↓[ℒ⌢] ⊧* PairingTheory N] :
-    AtomicPairing (fun u v w : {u : FreeSemigroup Bool // u.length ≤ N + 1} ↦ u.1 * v.1 = w.1) V :=
+    AtomicPairing
+      (fun u v w : {u : FreeSemigroup Bool // u.length ≤ N + 1} ↦ u.val * v.val = w.val) V :=
   have ax {σ : Sentence ℒ⌢} (h : IsPairingAxiom N σ) : V↓[ℒ⌢] ⊧ σ :=
     models_theory_iff.mp hV σ (.inl h)
-  { atom u := ofFreeSemigroup u.1
+  { atom u := ofFreeSemigroup u.val
     atom_injective u v h := by
       by_contra hne
-      have : (ofFreeSemigroup u.1 : V) ≠ ofFreeSemigroup v.1 := by
-        simpa [models_iff] using ax (.stringNe u.2 v.2 fun e ↦ hne (Subtype.ext e))
+      have : (ofFreeSemigroup u.val : V) ≠ ofFreeSemigroup v.val := by
+        simpa [models_iff] using ax (.stringNe u.property v.property fun e ↦ hne (Subtype.ext e))
       exact this h
     atom_append_atom u v w := by
-      by_cases h : u.1 * v.1 = w.1
-      · simpa [models_iff, h] using ax (.stringAppend u.2 v.2 w.2 h)
-      · simpa [models_iff, h] using ax (.stringAppendNe u.2 v.2 w.2 h)
+      by_cases h : u.val * v.val = w.val
+      · simpa [models_iff, h] using ax (.stringAppend u.property v.property w.property h)
+      · simpa [models_iff, h] using ax (.stringAppendNe u.property v.property w.property h)
     exists_atom_of_append {x y s} h := by
       have : ∀ x y : V, IsShort N (x ++ y) → IsShort N x ∧ IsShort N y := by
         simpa [models_iff] using ax .shortOfAppend

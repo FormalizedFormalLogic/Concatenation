@@ -826,7 +826,7 @@ if it is locally finitely satisfiable.
 - [HH14, Theorem 2]
 -/
 theorem WTC.nonempty_interpretation_iff_locallyFinitelySatisfiable (hT : REPred (· ∈ T)) :
-    Nonempty (𝗪𝗧𝗖 ⊳ T) ↔ T.LocallyFinitelySatisfiable :=
+    Nonempty (𝗪𝗧𝗖 ⊳ T) ↔ T.LocallyFinitelySatisfiable.{0} :=
   Iff.trans ⟨fun ⟨π⟩ ↦ ⟨π.comp (inferInstance : 𝗥₀ ⊳ 𝗪𝗧𝗖)⟩,
       fun ⟨π⟩ ↦ ⟨π.comp (inferInstance : 𝗪𝗧𝗖 ⊳ 𝗥₀)⟩⟩
     (R0.nonempty_interpretation_iff_locallyFinitelySatisfiable hT)

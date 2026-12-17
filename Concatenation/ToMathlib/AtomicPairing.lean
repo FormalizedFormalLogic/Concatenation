@@ -255,6 +255,13 @@ private lemma exists_copy (hT : ∀ x ∈ T, ¬F.IsAtom x) (L : List V) (hL : �
 
 end
 
+private lemma mul_succ_add_ne {D i j t : ℕ} (ht : 1 ≤ t) (htD : t ≤ D) :
+    (D + 1) * (j + 1) + t ≠ (D + 1) * (i + 1) := by
+  intro h
+  have : D + 1 ∣ t := (Nat.dvd_add_right (Nat.dvd_mul_right _ _)).mp (h ▸ Nat.dvd_mul_right _ _)
+  have := Nat.le_of_dvd (by omega) this
+  omega
+
 section
 
 variable (F : AtomicPairing tbl V) (F' : AtomicPairing tbl W) {ρ ρ' : Set (V × W)}
@@ -349,6 +356,28 @@ lemma insert (h : F.IsPartialIso F' R) (h₁ : ∀ x y, (x, y) ∈ R → (x = a 
     rintro x y (e | hxy) s
     · cases e; exact h₂ s
     · exact h.atom_iff hxy s
+
+/-- Adding to `R` the graph, on `L`, of an injective map that keeps atoms and agrees with `R`. -/
+lemma union_graph (h : F.IsPartialIso F' R) {L : List V} {H : V → W}
+    (hR : ∀ x y, (x, y) ∈ R → ∀ x' ∈ L, (x = x' ↔ y = H x'))
+    (hI : ∀ x ∈ L, ∀ x' ∈ L, H x = H x' → x = x')
+    (hN : ∀ x ∈ L, ∀ s, x = F.atom s ↔ H x = F'.atom s) :
+    F.IsPartialIso F' (R ∪ {z | ∃ x ∈ L, z = (x, H x)}) where
+  eq_iff := by
+    rintro x x' y y' (h₁ | ⟨u, hu, e⟩) (h₂ | ⟨u', hu', e'⟩)
+    · exact h.eq_iff h₁ h₂
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e'
+      exact hR _ _ h₁ _ hu'
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
+      rw [eq_comm, hR _ _ h₂ _ hu, eq_comm]
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj e'
+      exact ⟨fun h ↦ h ▸ rfl, hI x hu x' hu'⟩
+  atom_iff := by
+    rintro x y (h₁ | ⟨u, hu, e⟩) s
+    · exact h.atom_iff h₁ s
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
+      exact hN x hu s
 
 end IsPartialIso
 
@@ -446,6 +475,45 @@ end Similar
 
 variable (F F')
 
+private lemma exists_tower_notMem_reach (hρ : ρ.Finite) (g : ℕ) :
+    ∃ m₀, ∀ i, m₀ ≤ i → ∀ x, (x, F'.tower i) ∉ F.Reach F' g ρ := by
+  have hfin : {i | ∃ x, (x, F'.tower i) ∈ F.Reach F' g ρ}.Finite :=
+    (((finite_reach hρ).image Prod.snd).preimage F'.tower_injective.injOn).subset
+      fun i ⟨x, hx⟩ ↦ ⟨(x, _), hx, rfl⟩
+  obtain ⟨m, hm⟩ := hfin.bddAbove
+  use m + 1
+  intro i hi x hx
+  have : i ≤ m := hm ⟨x, hx⟩
+  omega
+
+/--
+A map as in `exists_copy` that, outside `T`, extends `R` where `R` is defined, keeps atoms, and
+sends any other element `x` to `F'.tower (m x)`.
+-/
+private lemma exists_copy_extending (R : Set (V × W)) (m : V → ℕ) {T : Set V}
+    (hT : ∀ x ∈ T, ¬F.IsAtom x) (hTR : ∀ x ∈ T, ¬∃ y, (x, y) ∈ R) (L : List V)
+    (hL : ∀ x ∈ T, x ∈ L) :
+    ∃ H : V → W, (∀ x ∈ T, H x = H (F.left x) ++ H (F.right x)) ∧
+      (∀ x, F.HeightLE T L.length x) ∧ (∀ {x y}, (x, y) ∈ R → (x, H x) ∈ R) ∧
+      (∀ {x} (s : S), (¬∃ y, (x, y) ∈ R) → x = F.atom s → H x = F'.atom s) ∧
+      ∀ {x}, (¬∃ y, (x, y) ∈ R) → ¬F.IsAtom x → x ∉ T → H x = F'.tower (m x) := by
+  classical
+  let φ : V → W := fun x ↦
+    if h : ∃ y, (x, y) ∈ R then h.choose
+    else if h' : F.IsAtom x then F'.atom h'.choose else F'.tower (m x)
+  obtain ⟨H, hH₀, hH₁, hHt⟩ := F.exists_copy hT L hL φ
+  refine ⟨H, hH₁, hHt, fun {x y} hxy ↦ ?_, fun {x} s hx hs ↦ ?_, fun {x} hx hx' hxT ↦ ?_⟩
+  · have h : ∃ y, (x, y) ∈ R := ⟨y, hxy⟩
+    rw [hH₀ x fun hxT ↦ hTR x hxT h]
+    simp only [φ, h, ↓reduceDIte]
+    exact h.choose_spec
+  · have h' : F.IsAtom x := ⟨s, hs⟩
+    rw [hH₀ x fun hxT ↦ hT x hxT h']
+    simp only [φ, hx, h', ↓reduceDIte]
+    rw [F.atom_injective (h'.choose_spec.symm.trans hs)]
+  · rw [hH₀ x hxT]
+    simp only [φ, hx, hx', ↓reduceDIte]
+
 /--
 Components up to a depth `g` depending only on `d` correspond: then every element on the left has a
 partner on the right such that the components up to depth `d` still correspond.
@@ -467,46 +535,20 @@ theorem exists_similar_insert (d : ℕ) : ∃ g, ∀ ρ : Set (V × W), ρ.Finit
     (fun i j hij x ⟨y, hy⟩ ↦ ⟨y, reach_mono hij le_rfl hy⟩) L d
   rw [hLK] at hθ
   have hmono {j : ℕ} (hj : j ≤ g) : F.Reach F' j ρ ⊆ F.Reach F' g ρ := reach_mono hj le_rfl
-  obtain ⟨m₀, hm₀⟩ : ∃ m₀, ∀ i, m₀ ≤ i → ∀ x, (x, F'.tower i) ∉ F.Reach F' g ρ := by
-    have hfin : {i | ∃ x, (x, F'.tower i) ∈ F.Reach F' g ρ}.Finite :=
-      (((finite_reach hρ).image Prod.snd).preimage F'.tower_injective.injOn).subset
-        fun i ⟨x, hx⟩ ↦ ⟨(x, _), hx, rfl⟩
-    obtain ⟨m, hm⟩ := hfin.bddAbove
-    use m + 1
-    intro i hi x hx
-    have : i ≤ m := hm ⟨x, hx⟩
-    omega
+  obtain ⟨m₀, hm₀⟩ := F.exists_tower_notMem_reach F' hρ g
   obtain ⟨D, hD⟩ : ∃ D, D = K + 1 := ⟨_, rfl⟩
   have hDpos (i : ℕ) : D + 1 ≤ (D + 1) * (i + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos i)
   let m : V → ℕ := fun x ↦ m₀ + (D + 1) * (L.idxOf x + 1)
-  let φ : V → W := fun x ↦
-    if h : ∃ y, (x, y) ∈ F.Reach F' θ ρ then h.choose
-    else if h' : F.IsAtom x then F'.atom h'.choose else F'.tower (m x)
   let T : Set V := {x | (∃ p : List Bool, p.length < d ∧ x = F.comp p a) ∧ ¬F.IsAtom x ∧
     ¬∃ y, (x, y) ∈ F.Reach F' θ ρ}
-  have hTL (x : V) (hx : x ∈ T) : x ∈ L := by
-    obtain ⟨⟨p, hp, rfl⟩, -, -⟩ := hx
-    exact hL p hp.le
+  have hTL (x : V) : x ∈ T → x ∈ L := fun ⟨⟨p, hp, e⟩, _⟩ ↦ e ▸ hL p hp.le
   have hTc (x : V) (hx : x ∈ T) (i : Bool) : F.child i x ∈ L := by
     obtain ⟨⟨p, hp, rfl⟩, -, -⟩ := hx
     simpa using hL (p ++ [i]) (by simp; omega)
-  obtain ⟨H, hH₀, hH₁, hHt⟩ := F.exists_copy (W := W) (fun x (hx : x ∈ T) ↦ hx.2.1) L hTL φ
+  obtain ⟨H, hH₁, hHt, hold, hatom, hfresh⟩ :=
+    F.exists_copy_extending F' (F.Reach F' θ ρ) m (T := T) (fun x hx ↦ hx.2.1) (fun x hx ↦ hx.2.2)
+      L hTL
   rw [hLK] at hHt
-  have hold {x : V} {y : W} (hxy : (x, y) ∈ F.Reach F' θ ρ) : (x, H x) ∈ F.Reach F' θ ρ := by
-    have h : ∃ y, (x, y) ∈ F.Reach F' θ ρ := ⟨y, hxy⟩
-    rw [hH₀ x fun hx ↦ hx.2.2 h]
-    simp only [φ, h, ↓reduceDIte]
-    exact h.choose_spec
-  have hatom {x : V} (s : S) (hx : ¬∃ y, (x, y) ∈ F.Reach F' θ ρ) (hs : x = F.atom s) :
-      H x = F'.atom s := by
-    have h' : F.IsAtom x := ⟨s, hs⟩
-    rw [hH₀ x fun hxT ↦ hxT.2.1 h']
-    simp only [φ, hx, h', ↓reduceDIte]
-    rw [F.atom_injective (h'.choose_spec.symm.trans hs)]
-  have hfresh {x : V} (hx : ¬∃ y, (x, y) ∈ F.Reach F' θ ρ) (hx' : ¬F.IsAtom x) (hxT : x ∉ T) :
-      H x = F'.tower (m x) := by
-    rw [hH₀ x hxT]
-    simp only [φ, hx, hx', ↓reduceDIte]
   have hN (x : V) : ∀ s, H x = F'.atom s ↔ x = F.atom s := by
     apply F.heightLE_induction (P := fun _ x ↦ ∀ s, H x = F'.atom s ↔ x = F.atom s) _ _ K x
       (hHt x)
@@ -531,10 +573,8 @@ theorem exists_similar_insert (d : ℕ) : ∃ g, ∀ ρ : Set (V × W), ρ.Finit
         exact (hxT.2.1 ⟨s, h⟩).elim
   have hnot (x : V) (hx : ¬F.IsAtom x) : ¬F'.IsAtom (H x) := fun ⟨s, hs⟩ ↦
     hx ⟨s, (hN x s).mp hs⟩
-  have hnot' (x : V) (hx : x ∈ T) (s : S) : H (F.left x) ++ H (F.right x) ≠ F'.atom s := by
-    have := hnot x hx.2.1
-    rw [hH₁ x hx] at this
-    exact not_exists.mp this s
+  have hnot' (x : V) (hx : x ∈ T) (s : S) : H (F.left x) ++ H (F.right x) ≠ F'.atom s :=
+    fun h ↦ hnot x hx.2.1 ⟨s, (hH₁ x hx).trans h⟩
   have hC (p : List Bool) (hp : p.length < d) (i : Bool) :
       F'.child i (H (F.comp p a)) = H (F.child i (F.comp p a)) := by
     obtain ⟨x, hx⟩ : ∃ x, x = F.comp p a := ⟨_, rfl⟩
@@ -588,12 +628,6 @@ theorem exists_similar_insert (d : ℕ) : ∃ g, ∀ ρ : Set (V × W), ρ.Finit
         hr (j + 1) (by omega) _ _ (child_mem_reach h₂ true) <| by
           rw [child_true, ← hxy, F'.right_append (hxy ▸ hy₂)]
       rw [← F.left_append_right hxT.2.1, ← F.left_append_right hx₂, el, er]
-  have hspace {i j t : ℕ} (ht : 1 ≤ t) (htD : t ≤ D) :
-      (D + 1) * (j + 1) + t ≠ (D + 1) * (i + 1) := by
-    intro h
-    have : D + 1 ∣ t := (Nat.dvd_add_right (Nat.dvd_mul_right _ _)).mp (h ▸ Nat.dvd_mul_right _ _)
-    have := Nat.le_of_dvd (by omega) this
-    omega
   have hZ (x : V) : ∀ i t, 1 ≤ t → t + K ≤ D → H x ≠ F'.tower (m₀ + (D + 1) * (i + 1) - t) := by
     apply F.heightLE_induction (P := fun n x ↦ ∀ i t, 1 ≤ t → t + n ≤ D →
       H x ≠ F'.tower (m₀ + (D + 1) * (i + 1) - t)) _ _ K x (hHt x)
@@ -607,7 +641,7 @@ theorem exists_similar_insert (d : ℕ) : ∃ g, ∀ ρ : Set (V × W), ρ.Finit
           exact F'.not_isAtom_tower _ ⟨s, hxe.symm.trans (hatom s ho rfl)⟩
         · rw [hfresh ho ha hxT] at hxe
           have := F'.tower_injective hxe
-          apply hspace (i := i) (j := L.idxOf x) ht (by omega)
+          apply mul_succ_add_ne (D := D) (i := i) (j := L.idxOf x) ht (by omega)
           simp only [m] at this
           omega
     · intro n x hxT hl hr i t ht htn hxe
@@ -681,21 +715,8 @@ theorem exists_similar_insert (d : ℕ) : ∃ g, ∀ ρ : Set (V × W), ρ.Finit
       exact (IsPartialIso.eq_iff hE (hdg h₂) h).mp rfl
     · intro h
       exact (hO x d (by omega) x₂ y₂ h₂ h.symm).symm
-  apply IsPartialIso.mono _ hsub
-  constructor
-  · rintro x x' y y' (h | ⟨u, hu, e⟩) (h' | ⟨u', hu', e'⟩)
-    · exact IsPartialIso.eq_iff hE (hdg h) (hdg h')
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e'
-      exact hOld h
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
-      rw [eq_comm, hOld h', eq_comm]
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
-      obtain ⟨rfl, rfl⟩ := Prod.mk.inj e'
-      exact ⟨fun h ↦ h ▸ rfl, hI x hu x' hu'⟩
-  · rintro x y (h | ⟨u, hu, e⟩) s
-    · exact IsPartialIso.atom_iff hE (hdg h) s
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
-      exact (hN x s).symm
+  exact (IsPartialIso.union_graph (IsPartialIso.mono hE fun _ ↦ hdg) (fun _ _ h₂ _ _ ↦ hOld h₂)
+    hI fun x _ s ↦ (hN x s).symm).mono hsub
 
 /-- The same as `exists_similar_insert`, for an element on the right. -/
 lemma exists_similar_insert' (d : ℕ) : ∃ g, ∀ ρ : Set (V × W), ρ.Finite → F.Similar F' g ρ →

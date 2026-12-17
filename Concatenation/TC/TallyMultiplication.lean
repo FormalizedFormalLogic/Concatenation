@@ -29,23 +29,23 @@ variable {V} [V↓[ℒ⌢ₑ] ⊧* 𝗧𝗖ₑ]
 instance : ConcatenationStructure (NonemptyPart V) where
   zero := ⟨0, TCEmpty.zero_ne_empty⟩
   one := ⟨1, TCEmpty.one_ne_empty⟩
-  append x y := ⟨x.1 ++ y.1, fun h ↦ x.2 (TCEmpty.eq_empty_of_append_eq_empty h).1⟩
+  append x y := ⟨x.val ++ y.val, fun h ↦ x.property (TCEmpty.eq_empty_of_append_eq_empty h).1⟩
 
 namespace NonemptyPart
 
 variable {x y z : NonemptyPart V} {c : V}
 
 @[simp]
-lemma val_zero : (0 : NonemptyPart V).1 = 0 := rfl
+lemma val_zero : (0 : NonemptyPart V).val = 0 := rfl
 
 @[simp]
-lemma val_one : (1 : NonemptyPart V).1 = 1 := rfl
+lemma val_one : (1 : NonemptyPart V).val = 1 := rfl
 
 @[simp]
-lemma val_append (x y : NonemptyPart V) : (x ++ y).1 = x.1 ++ y.1 := rfl
+lemma val_append (x y : NonemptyPart V) : (x ++ y).val = x.val ++ y.val := rfl
 
 omit [V↓[ℒ⌢ₑ] ⊧* 𝗧𝗖ₑ] in
-lemma ext_iff' : x = y ↔ x.1 = y.1 := Subtype.ext_iff
+lemma ext_iff' : x = y ↔ x.val = y.val := Subtype.ext_iff
 
 omit [V↓[ℒ⌢ₑ] ⊧* 𝗧𝗖ₑ] in
 lemma forall_iff {P : NonemptyPart V → Prop} : (∀ x, P x) ↔ ∀ x (hx : x ≠ ∅), P ⟨x, hx⟩ :=
@@ -55,60 +55,60 @@ omit [V↓[ℒ⌢ₑ] ⊧* 𝗧𝗖ₑ] in
 lemma exists_iff {P : NonemptyPart V → Prop} : (∃ x, P x) ↔ ∃ x, ∃ hx : x ≠ ∅, P ⟨x, hx⟩ :=
   Subtype.exists
 
-lemma isAtom_iff : IsAtom x ↔ IsAtom x.1 := by
+lemma isAtom_iff : IsAtom x ↔ IsAtom x.val := by
   simp [IsAtom, ext_iff']
 
-lemma isSubstring_iff : IsSubstring x y ↔ IsSubstring x.1 y.1 := by
+lemma isSubstring_iff : IsSubstring x y ↔ IsSubstring x.val y.val := by
   constructor
   · rintro (rfl | ⟨u, rfl⟩ | ⟨v, rfl⟩ | ⟨u, v, rfl⟩ | ⟨u, v, rfl⟩)
     · exact IsSubstring.refl _
     · exact isSubstring_append_right _ _
     · exact isSubstring_append_left _ _
     · exact isSubstring_append_append _ _ _
-    · simpa [TCEmpty.append_assoc] using isSubstring_append_append u.1 x.1 v.1
+    · simpa [TCEmpty.append_assoc] using isSubstring_append_append u.val x.val v.val
   · intro h
     obtain ⟨u, v, h⟩ := TCEmpty.isSubstring_iff.mp h
     by_cases hu : u = ∅ <;> by_cases hv : v = ∅
     · subst hu hv
       exact .inl (Subtype.ext (by simpa using h.symm))
     · subst hu
-      exact .inr <| .inr <| .inl ⟨⟨v, hv⟩, Subtype.ext (by simpa using h : y.1 = x.1 ++ v)⟩
+      exact .inr <| .inr <| .inl ⟨⟨v, hv⟩, Subtype.ext (by simpa using h : y.val = x.val ++ v)⟩
     · subst hv
-      exact .inr <| .inl ⟨⟨u, hu⟩, Subtype.ext (by simpa using h : y.1 = u ++ x.1)⟩
+      exact .inr <| .inl ⟨⟨u, hu⟩, Subtype.ext (by simpa using h : y.val = u ++ x.val)⟩
     · exact .inr <| .inr <| .inr <| .inl ⟨⟨u, hu⟩, ⟨v, hv⟩, Subtype.ext h⟩
 
-lemma isPrefix_iff : x ◨ y ↔ IsPrefix x.1 y.1 := by
+lemma isPrefix_iff : x ◨ y ↔ IsPrefix x.val y.val := by
   constructor
   · rintro (rfl | ⟨v, rfl⟩)
     · exact .inl rfl
-    · exact .inr ⟨v.1, rfl⟩
+    · exact .inr ⟨v.val, rfl⟩
   · rintro (h | ⟨v, h⟩)
     · exact .inl (Subtype.ext h)
     · by_cases hv : v = ∅
       · exact .inl (Subtype.ext (by simpa [hv] using h.symm))
       · exact .inr ⟨⟨v, hv⟩, Subtype.ext h⟩
 
-lemma isSuffix_iff : x ◧ y ↔ IsSuffix y.1 x.1 := by
+lemma isSuffix_iff : x ◧ y ↔ IsSuffix y.val x.val := by
   constructor
   · rintro (rfl | ⟨u, rfl⟩)
     · exact .inl rfl
-    · exact .inr ⟨u.1, rfl⟩
+    · exact .inr ⟨u.val, rfl⟩
   · rintro (h | ⟨u, h⟩)
     · exact .inl (Subtype.ext h)
     · by_cases hu : u = ∅
       · exact .inl (Subtype.ext (by simpa [hu] using h.symm))
       · exact .inr ⟨⟨u, hu⟩, Subtype.ext h⟩
 
-lemma isTally_iff : IsTally y x ↔ IsTally y.1 x.1 := by
+lemma isTally_iff : IsTally y x ↔ IsTally y.val x.val := by
   constructor
   · intro h z hz hzx
     have := h ⟨z, TCEmpty.isAtom_ne_empty hz⟩ (isAtom_iff.mpr hz) (isSubstring_iff.mpr hzx)
     exact congrArg Subtype.val this
   · intro h z hz hzx
-    exact Subtype.ext <| h z.1 (isAtom_iff.mp hz) (isSubstring_iff.mp hzx)
+    exact Subtype.ext <| h z.val (isAtom_iff.mp hz) (isSubstring_iff.mp hzx)
 
 @[simp]
-lemma val_pairOf (x y : NonemptyPart V) : (pairOf x y).1 = pairOf x.1 y.1 := rfl
+lemma val_pairOf (x y : NonemptyPart V) : (pairOf x y).val = pairOf x.val y.val := rfl
 
 end NonemptyPart
 
@@ -136,15 +136,17 @@ instance NonemptyPart.models_TC : (NonemptyPart V)↓[ℒ⌢] ⊧* 𝗧𝗖 := b
       · exact .inr ⟨Subtype.ext h₁, Subtype.ext h₂⟩
   case zeroNeConcat =>
     simpa [models_iff] using fun (x y : NonemptyPart V) (h : 0 = x ++ y) ↦
-      (TCEmpty.eq_empty_of_append_isAtom (x := x.1) (y := y.1) <| by
-        rw [← show (0 : V) = x.1 ++ y.1 from congrArg Subtype.val h]; simp).elim x.2 y.2
+      (TCEmpty.eq_empty_of_append_isAtom (x := x.val) (y := y.val) <| by
+        rw [← show (0 : V) = x.val ++ y.val from congrArg Subtype.val h]; simp).elim
+        x.property y.property
   case oneNeConcat =>
     simpa [models_iff] using fun (x y : NonemptyPart V) (h : 1 = x ++ y) ↦
-      (TCEmpty.eq_empty_of_append_isAtom (x := x.1) (y := y.1) <| by
-        rw [← show (1 : V) = x.1 ++ y.1 from congrArg Subtype.val h]; simp).elim x.2 y.2
+      (TCEmpty.eq_empty_of_append_isAtom (x := x.val) (y := y.val) <| by
+        rw [← show (1 : V) = x.val ++ y.val from congrArg Subtype.val h]; simp).elim
+        x.property y.property
   case concatAssoc =>
     have h (x y z : NonemptyPart V) : x ++ (y ++ z) = x ++ y ++ z :=
-      NonemptyPart.ext_iff'.mpr (TCEmpty.append_assoc x.1 y.1 z.1).symm
+      NonemptyPart.ext_iff'.mpr (TCEmpty.append_assoc x.val y.val z.val).symm
     simpa [models_iff] using h
   case zeroNeOne =>
     simp [models_iff, NonemptyPart.ext_iff']
@@ -158,14 +160,14 @@ instance NonemptyPart.models_TCPlus [V↓[ℒ⌢ₑ] ⊧* TCISigma 1] : (Nonempt
     by_cases hx : IsAtom x
     · exact .inl hx
     refine .inr ⟨?_, ?_⟩
-    · rcases TCISigma.eq_empty_or_eq_isAtom_append x.1 with h | ⟨c, u, hc, hu⟩
-      · exact absurd h x.2
+    · rcases TCISigma.eq_empty_or_eq_isAtom_append x.val with h | ⟨c, u, hc, hu⟩
+      · exact absurd h x.property
       by_cases hu' : u = ∅
       · exact absurd (NonemptyPart.isAtom_iff.mpr (by simpa [hu, hu'] using hc)) hx
       · exact ⟨⟨c, TCEmpty.isAtom_ne_empty hc⟩, ⟨u, hu'⟩, NonemptyPart.isAtom_iff.mpr hc,
           Subtype.ext hu⟩
-    · rcases TCISigma.eq_empty_or_eq_append_isAtom x.1 with h | ⟨u, c, hc, hu⟩
-      · exact absurd h x.2
+    · rcases TCISigma.eq_empty_or_eq_append_isAtom x.val with h | ⟨u, c, hc, hu⟩
+      · exact absurd h x.property
       by_cases hu' : u = ∅
       · exact absurd (NonemptyPart.isAtom_iff.mpr (by simpa [hu, hu'] using hc)) hx
       · exact ⟨⟨c, TCEmpty.isAtom_ne_empty hc⟩, ⟨u, hu'⟩, NonemptyPart.isAtom_iff.mpr hc,
@@ -369,20 +371,20 @@ namespace NonemptyPart
 
 variable {x y z r : NonemptyPart V}
 
-lemma isSeq_iff_isSeqₑ : IsSeq r ↔ IsSeqₑ r.1 := by
+lemma isSeq_iff_isSeqₑ : IsSeq r ↔ IsSeqₑ r.val := by
   simp only [Concatenation.isSeq_iff, IsSeqₑ, isPrefix_iff, isSuffix_iff, isTally_iff,
     isSubstring_iff, ext_iff', val_append, val_zero, forall_iff]
   exact and_congr Iff.rfl <| and_congr Iff.rfl
     ⟨fun h t ht hn hT ↦ h t hn hT ht, fun h t hn hT ht ↦ h t ht hn hT⟩
 
-lemma mem_iff_memₑ : Mem y r ↔ Memₑ y.1 r.1 := by
+lemma mem_iff_memₑ : Mem y r ↔ Memₑ y.val r.val := by
   simp only [Mem, Memₑ, isSeq_iff_isSeqₑ, isSubstring_iff, val_append, val_zero]
 
 lemma isSubstring_of_memₑ {y r : V} (h : Memₑ y r) : IsSubstring y r :=
   TCEmpty.isSubstring_trans (TCEmpty.isSubstring_append_right_of
     (isSubstring_append_append (0 ++ 0) y 0) 0) h.2.2
 
-lemma isPairSeq_iff_isPairSeqₑ : IsPairSeq r ↔ IsPairSeqₑ r.1 := by
+lemma isPairSeq_iff_isPairSeqₑ : IsPairSeq r ↔ IsPairSeqₑ r.val := by
   simp only [Concatenation.isPairSeq_iff, IsPairSeqₑ, isSeq_iff_isSeqₑ, mem_iff_memₑ, IsPair,
     isTally_iff, ext_iff', val_pairOf, val_one, forall_iff, exists_iff]
   refine and_congr Iff.rfl ⟨fun h y hyr hy hm ↦ ?_, fun h y hy hm ↦ ?_⟩
@@ -392,7 +394,7 @@ lemma isPairSeq_iff_isPairSeqₑ : IsPairSeq r ↔ IsPairSeqₑ r.1 := by
   · obtain ⟨a, -, b, -, ha, hb, hta, htb, rfl⟩ := h y (isSubstring_of_memₑ hm) hy hm
     exact ⟨a, ha, b, hb, hta, htb, rfl⟩
 
-lemma isMulSeq_iff_isMulSeqₑ : IsMulSeq x y r ↔ IsMulSeqₑ x.1 y.1 r.1 := by
+lemma isMulSeq_iff_isMulSeqₑ : IsMulSeq x y r ↔ IsMulSeqₑ x.val y.val r.val := by
   have hsub {a b : V} (u v : V) (h : IsSubstring (u ++ a ++ v) b) : IsSubstring a b :=
     TCEmpty.isSubstring_trans (isSubstring_append_append u a v) h
   simp only [Concatenation.isMulSeq_iff, IsMulSeqₑ, isTally_iff, isPairSeq_iff_isPairSeqₑ,
@@ -400,12 +402,12 @@ lemma isMulSeq_iff_isMulSeqₑ : IsMulSeq x y r ↔ IsMulSeqₑ x.1 y.1 r.1 := b
     forall_iff, exists_iff, ext_iff']
   constructor
   · rintro ⟨tx, ty, ps, first, ⟨w, hw, tw, last⟩, pred⟩
-    refine ⟨x.2, y.2, r.2, tx, ty, ps, first, ⟨w, ?_, hw, tw, last⟩, ?_⟩
-    · exact hsub (0 ++ 0) (0 ++ y.1 ++ 0 ++ 0) <| by
+    refine ⟨x.property, y.property, r.property, tx, ty, ps, first, ⟨w, ?_, hw, tw, last⟩, ?_⟩
+    · exact hsub (0 ++ 0) (0 ++ y.val ++ 0 ++ 0) <| by
         simpa [pairOf, TCEmpty.append_assoc] using last.isSubstring
     · intro s _ u' _ v' _ hs hu' hv' tu' tv' pre
       obtain ⟨u, hu, v, hv, tu, tv, rfl, rfl, suf⟩ := pred s hs u' hu' v' hv' tu' tv' pre
-      exact ⟨u, isSubstring_append_left u x.1, v, isSubstring_append_left v 1, hu, hv, tu, tv,
+      exact ⟨u, isSubstring_append_left u x.val, v, isSubstring_append_left v 1, hu, hv, tu, tv,
         rfl, rfl, suf⟩
   · rintro ⟨-, -, -, tx, ty, ps, first, ⟨w, -, hw, tw, last⟩, pred⟩
     refine ⟨tx, ty, ps, first, ⟨w, hw, tw, last⟩, ?_⟩
@@ -482,8 +484,8 @@ lemma IsMulSeqₑ.restrict (h : IsMulSeqₑ x (y ++ 1) s) (hy : y ≠ ∅) :
   have h' := isMulSeq_iff_isMulSeqₑ (x := (⟨x, h.ne_empty_left⟩ : NonemptyPart V))
     (y := (⟨y, hy⟩ : NonemptyPart V) ++ 1) (r := ⟨s, h.ne_empty⟩) |>.mpr h
   obtain ⟨r, w, tw, hr, last, hs⟩ := h'.restrict
-  exact ⟨r.1, w.1, w.2, isTally_iff.mp tw, isMulSeq_iff_isMulSeqₑ.mp hr, isSuffix_iff.mp last,
-    congrArg Subtype.val hs⟩
+  exact ⟨r.val, w.val, w.property, isTally_iff.mp tw, isMulSeq_iff_isMulSeqₑ.mp hr,
+    isSuffix_iff.mp last, congrArg Subtype.val hs⟩
 
 lemma eq_and_eq_of_isSuffix_pairOf {u v p q : V} (hu : u ≠ ∅) (hv : v ≠ ∅) (hp : p ≠ ∅)
     (hq : q ≠ ∅) (tu : IsTally 1 u) (tv : IsTally 1 v) (tp : IsTally 1 p) (tq : IsTally 1 q)

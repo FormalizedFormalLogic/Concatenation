@@ -38,9 +38,8 @@ check-pr-title title:
     PR_TITLE={{ quote(title) }} python3 .github/scripts/check-pr-title.py
 
 open-problems:
-    lake exe open_problems pages/open-problems/open-problems.json
-    yq --output-format=json . references.yml \
-      | python3 references.py > pages/open-problems/references.json
+    lake exe open_problems Concatenation --repository FormalizedFormalLogic/Concatenation \
+      --output pages/open-problems/open-problems.json
 
 import-graph:
     lake exe graph --to Concatenation import_graph.png import_graph.pdf import_graph.html

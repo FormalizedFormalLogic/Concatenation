@@ -8,7 +8,7 @@ public import Concatenation.ToFoundation.Interpretability.BiInterpretation
 public import Concatenation.ToFoundation.Interpretability.Undecidability
 public import Concatenation.ToMathlib.FreeSemigroup
 public import Concatenation.WTC.Standard
-import Concatenation.OpenProblem
+import OpenProblem
 
 /-!
 # Mutual interpretability of $\mathsf{WTC}$ and $\mathsf{R}_0$

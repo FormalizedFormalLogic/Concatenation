@@ -138,7 +138,7 @@ first — that is what the queue is for.
 | `proof-formalized` | Stage: the `axiom` proved in a follow-up PR; closes the issue. |
 | `infrastructure` | A PR with no mathematics. |
 | `refactor` | Reorganizes existing code without adding results; no mathematics. |
-| `open-problem` | An issue proposing an open problem, opened from the issue template of that name; it is stated with `open_problem` and listed on the page of open problems. |
+| `open-problem` | An issue proposing an open problem, opened from the issue template of that name; it is stated with `open_problem` and listed in the published `open-problems.json`. |
 | `update-deps` | The automated dependency pin bump; at most one open PR carries it. |
 
 Nothing else is a label. Blocked, belongs upstream in Foundation, process questions — say it
@@ -159,14 +159,15 @@ An open pull request labelled `update-deps` comes before all of this; see
 
 ## Dependency pins and Foundation
 
-`lakefile.toml` follows Foundation's `master`, `lake-manifest.json` records the exact revision
-that resolves to, and `lean-toolchain` equals Foundation's. The manifest and the toolchain move
-together, forward only, and nobody bumps them by hand: `lake update` is the workflow's to run.
-Forgive, the axiom audit, is pinned to the tag naming that toolchain instead, because it reads
-Lean's internals and only compiles at a revision written for it; the workflow moves that pin with
-the toolchain, and leaves it alone when Forgive has no tag for the new one. Which packages are
-followed, and which are pinned to the toolchain's tag, are two lists in the workflow's `env`; the
-repositories behind them are read from `lakefile.toml`, never spelled out twice.
+`lakefile.toml` follows Foundation's `master`, `lake-manifest.json` records the exact revision that
+resolves to, and `lean-toolchain` equals Foundation's. The manifest and the toolchain move together,
+forward only, and nobody bumps them by hand: `lake update` is the workflow's to run. Forgive, the
+axiom audit, and OpenProblem, the command `open_problem`, are pinned to the tag naming that
+toolchain instead, because they read Lean's internals and only compile at a revision written for it;
+the workflow moves those pins with the toolchain, and leaves alone the pin of a package that has no
+tag for the new one. Which packages are followed, and which are pinned to the toolchain's tag, are
+two lists in the workflow's `env`; the repositories behind them are read from `lakefile.toml`, never
+spelled out twice.
 
 [`.github/workflows/update-deps.yml`](../.github/workflows/update-deps.yml) moves
 them every six hours, and on demand from the Actions tab (`workflow_dispatch`). It keeps one

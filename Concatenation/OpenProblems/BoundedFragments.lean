@@ -5,7 +5,7 @@ public import Concatenation.Language
 public import Concatenation.ToFoundation.AddCoding
 public import Concatenation.ToFoundation.Decidability
 public import Foundation.FirstOrder.Syntax.Classical.BoundingHierarchy
-import Concatenation.OpenProblem
+import OpenProblem
 
 /-!
 # Open problems on concatenation with bounded quantifiers

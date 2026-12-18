@@ -45,9 +45,9 @@ name = "Forgive"
 git = "https://github.com/FormalizedFormalLogic/forgive"
 rev = "v4.37.0"
 
-# Generator of the list of open problems, declared by `open_problem`. Kept out of `defaultTargets`:
-# it is built by `just open-problems`. The page itself is `pages/open-problems/`.
-[[lean_exe]]
-name = "open_problems"
-root = "OpenProblems"
-supportInterpreter = true
+# The command `open_problem`, and `lake exe open_problems` (`just open-problems`), which writes what
+# it declares to a JSON file. Pinned to the tag naming our toolchain, as Forgive is.
+[[require]]
+name = "OpenProblem"
+git = "https://github.com/FormalizedFormalLogic/open-problem"
+rev = "v4.37.0"

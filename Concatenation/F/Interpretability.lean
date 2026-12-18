@@ -4,7 +4,7 @@ public import Concatenation.F.Basic
 public import Concatenation.Semantics.Relativization
 public import Concatenation.TC.Empty
 public import Concatenation.ToFoundation.Interpretability.BiInterpretation
-import Concatenation.OpenProblem
+import OpenProblem
 
 /-!
 # Mutual interpretability of $\mathsf{F}$ and $\mathsf{TC}$

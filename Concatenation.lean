@@ -7,8 +7,6 @@ public import Concatenation.D.Basic
 public import Concatenation.F.Basic
 public import Concatenation.F.Interpretability
 public import Concatenation.Language
-public import Concatenation.OpenProblem
-public import Concatenation.OpenProblem.Attribute
 public import Concatenation.OpenProblems.BoundedFragments
 public import Concatenation.QT.Basic
 public import Concatenation.Semantics.AtomicPairing

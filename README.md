@@ -30,7 +30,7 @@ just import-graph    # the module import graph, as import_graph.{png,pdf,html}
 
 ## Open problems
 
-The [list of open problems](https://formalizedformallogic.github.io/Concatenation/open-problems/) stated in Concatenation, each declared by `open_problem` with its docstring and references. Its data is generated from the environment by [`OpenProblems.lean`](./OpenProblems.lean) on every push to `main`, and the page is [`pages/open-problems/`](./pages/open-problems); run `just open-problems` to regenerate the data locally. To add a problem, open an issue from the [Open problem template](https://github.com/FormalizedFormalLogic/Concatenation/issues/new?template=open-problem.yml) with its statement and a source.
+The [list of open problems](https://formalizedformallogic.github.io/Concatenation/open-problems/) stated in Concatenation, each declared by `open_problem` with its docstring and references. Its data is generated from the environment by [OpenProblem](https://github.com/FormalizedFormalLogic/open-problem) on every push to `main`, and the page is [`pages/open-problems/`](./pages/open-problems); run `just open-problems` to regenerate the data locally. To add a problem, open an issue from the [Open problem template](https://github.com/FormalizedFormalLogic/Concatenation/issues/new?template=open-problem.yml) with its statement and a source.
 
 ## Import graph
 

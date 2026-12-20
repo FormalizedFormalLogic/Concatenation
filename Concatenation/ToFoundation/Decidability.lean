@@ -19,11 +19,11 @@ variable {L : Language} [L.Encodable] [L.Primcodable]
 lemma Theory.not_essentiallyUndecidable_of_models {T : Theory L} (V : Type*) [Nonempty V]
     [Tarski.Structure L V] [V↓[L] ⊧* T]
     (h : Entailment.Decidable (Tarski.Structure.theory L V)) :
-    ¬Entailment.EssentiallyUndecidable T fun _ ↦ True := by
+    ¬Entailment.EssentiallyUndecidable T := by
   intro _
   have : V↓[L] ⊧* Tarski.Structure.theory L V := models_theory_iff.mpr fun _ h ↦ h
-  apply Entailment.EssentiallyUndecidable.essentially_undec (𝓢 := T) (P := fun _ ↦ True)
-    (Tarski.Structure.theory L V) _ (consistent_of_model _ V) trivial h
+  apply Entailment.EssentiallyUndecidable.essentially_undec (𝓢 := T) (Tarski.Structure.theory L V) _
+    (consistent_of_model _ V) h
   apply Entailment.weakerThan_iff.mpr
   intro σ hσ
   exact Entailment.by_axm <| consequence_iff'.mp (Theory.Proof.sound hσ) V

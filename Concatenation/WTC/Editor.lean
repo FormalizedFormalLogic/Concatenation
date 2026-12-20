@@ -4,6 +4,7 @@ public import Concatenation.Semantics.AtomicPairing
 public import Concatenation.TC.Empty
 public import Concatenation.TC.Interpretability
 public import Concatenation.ToFoundation.Coding
+public import Concatenation.ToFoundation.Decidability
 public import Concatenation.WTC.Basic
 public import Concatenation.WTC.Empty
 public import Concatenation.WTC.Standard
@@ -619,7 +620,7 @@ private lemma eventually_models_of_finite {F : Theory ℒ⌢} (hF : F ⊆ WTCEdi
 
 /-- No finite part of $\mathsf{WTC}$ with the editor axiom is essentially undecidable. -/
 theorem not_essentiallyUndecidable_of_finite {F : Theory ℒ⌢} (hF : F ⊆ WTCEditor)
-    (hfin : F.Finite) : ¬Entailment.EssentiallyUndecidable F fun _ ↦ True :=
+    (hfin : F.Finite) : ¬Entailment.EssentiallyUndecidable F :=
   let ⟨N, _⟩ := (eventually_models_of_finite hF hfin).exists
   Theory.not_essentiallyUndecidable_of_models (Pairing N) (Pairing.decidable_theory N)
 

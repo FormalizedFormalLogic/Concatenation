@@ -66,7 +66,7 @@ instance tallyInterpretationPA : 𝗧𝗖𝗜 ⊳ 𝗣𝗔 where
     have : (TallyNumber V)↓[ℒₒᵣ] ⊧* 𝗣𝗔 := models_Peano_of_models_ISigma fun s ↦
       have : V↓[ℒ⌢ₑ] ⊧* TCISigma (s + 1) := h (s + 1)
       have := TallyNumber.models_ISigma (V := V) s
-      mod_ISigma_of_le (Nat.le_succ s)
+      models_InductionOnPrenexHierarchy_of_le (Nat.le_succ s)
     have : TallyNumber V ≡ₑ[ℒₒᵣ] (tallyTranslation 0).Model V := by
       rw [tallyTranslation.struc_eq]
       exact Tarski.Structure.ElementaryEquiv.ofEquiv _

@@ -18,7 +18,7 @@ open scoped FFL.FirstOrder.Arithmetic
 lemma models_Peano_of_models_ISigma {V : Type*} [ORingStructure V]
     (h : ∀ s, V↓[ℒₒᵣ] ⊧* 𝗜𝚺s) : V↓[ℒₒᵣ] ⊧* 𝗣𝗔 := by
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := h 0
-  refine Semantics.ModelsSet.union_iff.mpr ⟨mod_paMinus_of_ISigma (s := 0), ?_⟩
+  refine Semantics.ModelsSet.union_iff.mpr ⟨mod_paMinus_of_ISigma (n := 0), ?_⟩
   apply Semantics.modelsSet_iff.mpr
   rintro _ ⟨φ, -, rfl⟩
   obtain ⟨s, hφ⟩ := Bounding.Hierarchy.exists_level ℬ[<, ℒₒᵣ] φ

@@ -4,9 +4,9 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Q.InterpretationOfPeanoMinus
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import Concatenation.TC.Arithmetic
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Interpretability
+public import AlphaCentauri.FirstOrder.LK.Interpretation.Undecidability
 public import Concatenation.ToFoundation.Arithmetic.SquarePair
 public import Concatenation.ToFoundation.Interpretability.BiInterpretation
-public import Concatenation.ToFoundation.Interpretability.Undecidability
 public import Concatenation.ToMathlib.NonnegSpecialLinearGroup
 import OpenProblem
 
@@ -391,7 +391,7 @@ noncomputable instance : 𝗤 ⋈ 𝗧𝗖 := ⟨inferInstance, inferInstance⟩
 $\mathsf{TC}$ is essentially undecidable.
 - [GZ08, Theorem 16]
 -/
-instance : Entailment.EssentiallyUndecidable (𝗧𝗖 : ConcatenationTheory) fun _ ↦ True :=
+instance : Entailment.EssentiallyUndecidable (𝗧𝗖 : ConcatenationTheory) :=
   DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗧𝗖 ⊳ 𝗤)
 
 /--
@@ -399,7 +399,7 @@ $\mathsf{TC}$ is undecidable.
 - [GZ08, Theorem 16]
 -/
 theorem TC.undecidable : Entailment.Undecidable 𝗧𝗖 :=
-  Entailment.EssentiallyUndecidable.undecidable (P := fun _ ↦ True) 𝗧𝗖 trivial
+  Entailment.EssentiallyUndecidable.undecidable 𝗧𝗖
 
 theorem _root_.FFL.FirstOrder.Arithmetic.R0.notInterprets_TC : 𝗥₀ ⋫ 𝗧𝗖 :=
   Arithmetic.R0.notInterprets_Q.of_right (inferInstance : 𝗧𝗖 ⊳ 𝗤)

@@ -389,7 +389,7 @@ lemma struc_eq [V↓[ℒₒᵣ] ⊧* T] :
 
 end binaryTranslation
 
-local instance (n : ℕ) : 𝗜𝚺₀ ⪯ 𝗜𝚺 n := ISigma_weakerThan_of_le n.zero_le
+local instance (n : ℕ) : 𝗜𝚺₀ ⪯ 𝗜𝚺 n := InductionOnPrenexHierarchy_weakerThan_of_le n.zero_le
 
 /--
 The bijective binary numerals of a model of $\mathsf{I}\Sigma_n$ form a model of
@@ -398,7 +398,7 @@ $\Sigma_n\text{-}\mathsf{TCI}$.
 -/
 instance {V : Type} [ORingStructure V] (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] :
     ((binaryTranslation (𝗜𝚺 n)).Model V)↓[ℒ⌢ₑ] ⊧* TCISigma n := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := mod_ISigma_of_le n.zero_le
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_InductionOnPrenexHierarchy_of_le n.zero_le
   rw [binaryTranslation.struc_eq]
   let := binaryTranslation.concatenationEmptyStructure (𝗜𝚺 n) V
   exact models_TCISigma (binaryTranslation.equiv (𝗜𝚺 n) V) rfl rfl rfl (fun _ _ ↦ rfl) n

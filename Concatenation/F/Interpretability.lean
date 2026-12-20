@@ -417,7 +417,7 @@ $\mathsf{F}$ is essentially undecidable.
 - [Hor11, §2, Theorem 2.12]
 - [Gan09, §4]
 -/
-instance : Entailment.EssentiallyUndecidable 𝗙 fun _ ↦ True :=
+instance : Entailment.EssentiallyUndecidable 𝗙 :=
   DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗙 ⊳ 𝗧𝗖)
 
 /--

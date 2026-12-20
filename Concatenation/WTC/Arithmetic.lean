@@ -4,8 +4,8 @@ public import Concatenation.TC.Interpretability
 public import Foundation.FirstOrder.Arithmetic.R.Basic
 public import Foundation.FirstOrder.Arithmetic.R0.Undecidability
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Interpretability
+public import AlphaCentauri.FirstOrder.LK.Interpretation.Undecidability
 public import Concatenation.ToFoundation.Interpretability.BiInterpretation
-public import Concatenation.ToFoundation.Interpretability.Undecidability
 public import Concatenation.ToMathlib.FreeSemigroup
 public import Concatenation.WTC.Standard
 import OpenProblem
@@ -708,7 +708,7 @@ $\mathsf{WTC}$ is essentially undecidable.
 - [Hor11, §3, Corollary 3.17]
 - [Hor12, §4, Corollary 4.11]
 -/
-instance : Entailment.EssentiallyUndecidable (𝗪𝗧𝗖 : ConcatenationTheory) fun _ ↦ True :=
+instance : Entailment.EssentiallyUndecidable (𝗪𝗧𝗖 : ConcatenationTheory) :=
   DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗪𝗧𝗖 ⊳ 𝗥₀)
 
 instance {α : Type} [Nonempty α] : (FreeSemigroup α)↓[ℒ⌢[α]] ⊧* 𝗪𝗧𝗖[α] :=
@@ -729,7 +729,7 @@ $\mathsf{WTC}$ is undecidable.
 - [Hor11, §3, Corollary 3.17]
 -/
 theorem WTC.undecidable : Entailment.Undecidable 𝗪𝗧𝗖 :=
-  Entailment.EssentiallyUndecidable.undecidable (P := fun _ ↦ True) 𝗪𝗧𝗖 trivial
+  Entailment.EssentiallyUndecidable.undecidable 𝗪𝗧𝗖
 
 section letters
 
@@ -777,7 +777,7 @@ For every $n \ge 2$, $\mathsf{WTC}_n$ is essentially undecidable.
 - [Hor12, §4, Corollary 4.11, Theorem 4.13]
 -/
 theorem WTCLetters.essentiallyUndecidable (hn : 2 ≤ n) :
-    Entailment.EssentiallyUndecidable 𝗪𝗧𝗖[Fin n] fun _ ↦ True :=
+    Entailment.EssentiallyUndecidable 𝗪𝗧𝗖[Fin n] :=
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
   DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗪𝗧𝗖[Fin n] ⋈ 𝗥₀).r
 
@@ -789,7 +789,7 @@ For every $n \ge 2$, $\mathsf{WTC}_n$ is undecidable.
 theorem WTCLetters.undecidable (hn : 2 ≤ n) : Entailment.Undecidable 𝗪𝗧𝗖[Fin n] :=
   have := essentiallyUndecidable hn
   have : Nonempty (Fin n) := ⟨⟨0, by lia⟩⟩
-  Entailment.EssentiallyUndecidable.undecidable (P := fun _ ↦ True) 𝗪𝗧𝗖[Fin n] trivial
+  Entailment.EssentiallyUndecidable.undecidable 𝗪𝗧𝗖[Fin n]
 
 end letters
 

@@ -356,10 +356,12 @@ end arithmeticTranslation
 end Sequence
 
 /-- $\mathsf{WSeq}$ interprets $\mathsf{R}_0$. -/
-instance : 𝗪𝗦𝗲𝗾 ⊳ 𝗥₀ where
+def WSeq.interpretsR0 : 𝗪𝗦𝗲𝗾 ⊳! 𝗥₀ where
   trln := Sequence.arithmeticTranslation
   interpret_theory _ hφ := Sequence.complete.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗪𝗦𝗲𝗾 ⊳ 𝗥₀ := ⟨WSeq.interpretsR0⟩
 
 namespace Sequence
 
@@ -530,16 +532,19 @@ end codeTranslation
 end Sequence
 
 /-- $\mathsf{R}_0$ interprets $\mathsf{WSeq}$. -/
-noncomputable instance : 𝗥₀ ⊳ 𝗪𝗦𝗲𝗾 where
+noncomputable def WSeq.interpretationInR0 : 𝗥₀ ⊳! 𝗪𝗦𝗲𝗾 where
   trln := Sequence.codeTranslation
   interpret_theory _ hφ := Arithmetic.complete.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗥₀ ⊳ 𝗪𝗦𝗲𝗾 := ⟨WSeq.interpretationInR0⟩
 
 /--
 $\mathsf{WSeq}$ and $\mathsf{R}$ are mutually interpretable.
 - [KM24, §2]
 -/
-noncomputable instance : 𝗪𝗦𝗲𝗾 ⋈ 𝗥 :=
-  MutualDirectInterpretation.trans (T₂ := 𝗥₀) ⟨inferInstance, inferInstance⟩ inferInstance
+instance : 𝗪𝗦𝗲𝗾 ⋈ 𝗥 :=
+  ⟨MutualDirectInterpretation.trans (T₂ := 𝗥₀) ⟨WSeq.interpretsR0, WSeq.interpretationInR0⟩
+    ⟨Arithmetic.R0.directInterpretation, DirectInterpretation.ofWeakerThan 𝗥 𝗥₀⟩⟩
 
 end FFL.FirstOrder

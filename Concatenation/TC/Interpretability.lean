@@ -366,10 +366,12 @@ end matrixTranslation
 $\mathsf{PA}^-$ interprets $\mathsf{TC}$.
 - [Mur24, §6.2, Theorem 22]
 -/
-instance : 𝗣𝗔⁻ ⊳ 𝗧𝗖 where
+def TC.interpretationInPeanoMinus : 𝗣𝗔⁻ ⊳! 𝗧𝗖 where
   trln := matrixTranslation
   interpret_theory _ hφ := Arithmetic.complete.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗣𝗔⁻ ⊳ 𝗧𝗖 := ⟨TC.interpretationInPeanoMinus⟩
 
 end matrix
 
@@ -378,21 +380,23 @@ $\mathsf{Q}$ interprets $\mathsf{TC}$.
 - [Gan09, §3, Theorem 5]
 - [Mur24, §6]
 -/
-noncomputable instance : 𝗤 ⊳ 𝗧𝗖 :=
-  DirectInterpretation.comp (inferInstance : 𝗣𝗔⁻ ⊳ 𝗧𝗖) Arithmetic.PeanoMinus.interpretationInQ
+noncomputable def TC.interpretationInQ : 𝗤 ⊳! 𝗧𝗖 :=
+  TC.interpretationInPeanoMinus.comp Arithmetic.PeanoMinus.interpretationInQ
+
+instance : 𝗤 ⊳ 𝗧𝗖 := ⟨TC.interpretationInQ⟩
 
 /--
 $\mathsf{Q}$ and $\mathsf{TC}$ are mutually interpretable.
 - [Gan09, §3, Theorem 5]
 -/
-noncomputable instance : 𝗤 ⋈ 𝗧𝗖 := ⟨inferInstance, inferInstance⟩
+instance : 𝗤 ⋈ 𝗧𝗖 := ⟨⟨TC.interpretationInQ, TC.interpretsQ⟩⟩
 
 /--
 $\mathsf{TC}$ is essentially undecidable.
 - [GZ08, Theorem 16]
 -/
 instance : Entailment.EssentiallyUndecidable (𝗧𝗖 : ConcatenationTheory) :=
-  DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗧𝗖 ⊳ 𝗤)
+  TC.interpretsQ.essentiallyUndecidable
 
 /--
 $\mathsf{TC}$ is undecidable.
@@ -402,7 +406,7 @@ theorem TC.undecidable : Entailment.Undecidable 𝗧𝗖 :=
   Entailment.EssentiallyUndecidable.undecidable 𝗧𝗖
 
 theorem _root_.FFL.FirstOrder.Arithmetic.R0.notInterprets_TC : 𝗥₀ ⋫ 𝗧𝗖 :=
-  Arithmetic.R0.notInterprets_Q.of_right (inferInstance : 𝗧𝗖 ⊳ 𝗤)
+  Arithmetic.R0.notInterprets_Q.of_right TC.interpretsQ
 
 /--
 Are $\mathsf{Q}$ and $\mathsf{TC}$,

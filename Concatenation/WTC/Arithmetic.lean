@@ -460,9 +460,11 @@ end WTC
 $\mathsf{WTC}$ interprets $\mathsf{R}_0$.
 - [Hor12, §4, Corollary 4.9]
 -/
-instance : 𝗪𝗧𝗖 ⊳ 𝗥₀ where
+def WTC.interpretsR0 : 𝗪𝗧𝗖 ⊳! 𝗥₀ where
   trln := WTC.arithmeticTranslation
   interpret_theory _ hφ := complete.{0} _ _ fun _ _ _ ↦ DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗪𝗧𝗖 ⊳ 𝗥₀ := ⟨WTC.interpretsR0⟩
 
 end arithmetic
 
@@ -682,17 +684,21 @@ $\mathsf{R}_0$ interprets the weak theory of concatenation with the letters `α`
 - [Hor11, §3, Theorem 3.18]
 - [Hor12, §4, Theorem 4.13]
 -/
-noncomputable instance : 𝗥₀ ⊳ 𝗪𝗧𝗖[α] where
+noncomputable def WTCLetters.interpretationInR0 : 𝗥₀ ⊳! 𝗪𝗧𝗖[α] where
   trln := codeTranslation α
   interpret_theory _ hφ := Arithmetic.complete.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗥₀ ⊳ 𝗪𝗧𝗖[α] := ⟨WTCLetters.interpretationInR0⟩
 
 /--
 $\mathsf{R}_0$ interprets $\mathsf{WTC}$.
 - [Hor11, §3, Theorem 3.9]
 -/
-noncomputable instance : 𝗥₀ ⊳ 𝗪𝗧𝗖 :=
-  DirectInterpretation.comp (inferInstance : 𝗪𝗧𝗖[Bool] ⊳ 𝗪𝗧𝗖) inferInstance
+noncomputable def WTC.interpretationInR0 : 𝗥₀ ⊳! 𝗪𝗧𝗖 :=
+  (WTCLetters.interpretsWTC Bool.false_ne_true).comp (WTCLetters.interpretationInR0 (α := Bool))
+
+instance : 𝗥₀ ⊳ 𝗪𝗧𝗖 := ⟨WTC.interpretationInR0⟩
 
 end embedding
 
@@ -701,7 +707,7 @@ $\mathsf{WTC}$ and $\mathsf{R}_0$ are mutually interpretable.
 - [Hor11, §3, Theorem 3.15]
 - [Hor12, §4, Theorem 4.1]
 -/
-noncomputable instance : 𝗪𝗧𝗖 ⋈ 𝗥₀ := ⟨inferInstance, inferInstance⟩
+instance : 𝗪𝗧𝗖 ⋈ 𝗥₀ := ⟨⟨WTC.interpretsR0, WTC.interpretationInR0⟩⟩
 
 /--
 $\mathsf{WTC}$ is essentially undecidable.
@@ -709,7 +715,7 @@ $\mathsf{WTC}$ is essentially undecidable.
 - [Hor12, §4, Corollary 4.11]
 -/
 instance : Entailment.EssentiallyUndecidable (𝗪𝗧𝗖 : ConcatenationTheory) :=
-  DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗪𝗧𝗖 ⊳ 𝗥₀)
+  WTC.interpretsR0.essentiallyUndecidable
 
 instance {α : Type} [Nonempty α] : (FreeSemigroup α)↓[ℒ⌢[α]] ⊧* 𝗪𝗧𝗖[α] :=
   IsInitialEmbedding.models_WTCLetters (c := id)
@@ -741,9 +747,9 @@ interpretable.
 - [Hor11, §3, Theorem 3.18]
 - [Hor12, §4, Theorem 4.13]
 -/
-noncomputable instance : 𝗪𝗧𝗖[α] ⋈ 𝗥₀ where
-  r := DirectInterpretation.comp (inferInstance : 𝗪𝗧𝗖 ⊳ 𝗥₀) inferInstance
-  l := inferInstance
+instance : 𝗪𝗧𝗖[α] ⋈ 𝗥₀ :=
+  let ⟨_, _, h⟩ := exists_pair_ne α
+  ⟨⟨WTC.interpretsR0.comp (WTCLetters.interpretsWTC h), WTCLetters.interpretationInR0⟩⟩
 
 /--
 The weak theory of concatenation with at least two letters and $\mathsf{WTC}$ are mutually
@@ -751,9 +757,9 @@ interpretable.
 - [Hor11, §3, Theorem 3.18]
 - [Hor12, §4, Theorem 4.13]
 -/
-noncomputable instance : 𝗪𝗧𝗖[α] ⋈ 𝗪𝗧𝗖 where
-  r := inferInstance
-  l := DirectInterpretation.comp (inferInstance : 𝗥₀ ⊳ 𝗪𝗧𝗖[α]) inferInstance
+instance : 𝗪𝗧𝗖[α] ⋈ 𝗪𝗧𝗖 :=
+  let ⟨_, _, h⟩ := exists_pair_ne α
+  ⟨⟨WTCLetters.interpretsWTC h, WTCLetters.interpretationInR0.comp WTC.interpretsR0⟩⟩
 
 /--
 Any two weak theories of concatenation with at least two letters are mutually interpretable.
@@ -761,9 +767,10 @@ Any two weak theories of concatenation with at least two letters are mutually in
 - [Hor12, §4, Theorem 4.13]
 - [HH14, Theorem 10]
 -/
-noncomputable instance : 𝗪𝗧𝗖[α] ⋈ 𝗪𝗧𝗖[β] :=
-  MutualDirectInterpretation.trans (inferInstance : 𝗪𝗧𝗖[α] ⋈ 𝗪𝗧𝗖)
-    (MutualDirectInterpretation.symm inferInstance)
+instance : 𝗪𝗧𝗖[α] ⋈ 𝗪𝗧𝗖[β] :=
+  let ⟨π⟩ := (inferInstance : 𝗪𝗧𝗖[α] ⋈ 𝗪𝗧𝗖)
+  let ⟨τ⟩ := (inferInstance : 𝗪𝗧𝗖[β] ⋈ 𝗪𝗧𝗖)
+  ⟨π.trans τ.symm⟩
 
 instance {α : Type} [Nonempty α] : Entailment.Consistent 𝗪𝗧𝗖[α] :=
   let : (FreeSemigroup α)↓[ℒ⌢[α]] ⊧* 𝗪𝗧𝗖[α] := inferInstance
@@ -779,7 +786,7 @@ For every $n \ge 2$, $\mathsf{WTC}_n$ is essentially undecidable.
 theorem WTCLetters.essentiallyUndecidable (hn : 2 ≤ n) :
     Entailment.EssentiallyUndecidable 𝗪𝗧𝗖[Fin n] :=
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗪𝗧𝗖[Fin n] ⋈ 𝗥₀).r
+  (inferInstance : 𝗪𝗧𝗖[Fin n] ⋈ 𝗥₀).elim fun π ↦ π.r.essentiallyUndecidable
 
 /--
 For every $n \ge 2$, $\mathsf{WTC}_n$ is undecidable.
@@ -804,9 +811,9 @@ $\mathsf{WTC}$ is locally finitely satisfiable.
 -/
 theorem WTC.locallyFinitelySatisfiable :
     (𝗪𝗧𝗖 : ConcatenationTheory).LocallyFinitelySatisfiable :=
-  (inferInstance : 𝗥₀ ⊳ 𝗪𝗧𝗖).locallyFinitelySatisfiable R0.locallyFinitelySatisfiable
+  WTC.interpretationInR0.locallyFinitelySatisfiable R0.locallyFinitelySatisfiable
 
-theorem WTC.notInterprets_Q : 𝗪𝗧𝗖 ⋫ 𝗤 := R0.notInterprets_Q.of_left (inferInstance : 𝗥₀ ⊳ 𝗪𝗧𝗖)
+theorem WTC.notInterprets_Q : 𝗪𝗧𝗖 ⋫ 𝗤 := R0.notInterprets_Q.of_left WTC.interpretationInR0
 
 /--
 $\mathsf{WTC}$ does not interpret $\mathsf{TC}$.
@@ -814,7 +821,7 @@ $\mathsf{WTC}$ does not interpret $\mathsf{TC}$.
 - [Hor12, §4, Corollary 4.11]
 -/
 theorem WTC.notInterprets_TC : 𝗪𝗧𝗖 ⋫ 𝗧𝗖 :=
-  R0.notInterprets_TC.of_left (inferInstance : 𝗥₀ ⊳ 𝗪𝗧𝗖)
+  R0.notInterprets_TC.of_left WTC.interpretationInR0
 
 variable {L : Language} [L.Eq] [L.Finite] [L.Encodable] [L.Primcodable] {T : Theory L} [𝗘𝗤 L ⪯ T]
 
@@ -825,11 +832,10 @@ if it is locally finitely satisfiable.
 - [Hor12, §4, Corollary 4.12]
 - [HH14, Theorem 2]
 -/
-theorem WTC.nonempty_interpretation_iff_locallyFinitelySatisfiable (hT : REPred (· ∈ T)) :
-    Nonempty (𝗪𝗧𝗖 ⊳ T) ↔ T.LocallyFinitelySatisfiable.{0} :=
-  Iff.trans ⟨fun ⟨π⟩ ↦ ⟨π.comp (inferInstance : 𝗥₀ ⊳ 𝗪𝗧𝗖)⟩,
-      fun ⟨π⟩ ↦ ⟨π.comp (inferInstance : 𝗪𝗧𝗖 ⊳ 𝗥₀)⟩⟩
-    (R0.nonempty_interpretation_iff_locallyFinitelySatisfiable hT)
+theorem WTC.directInterpretable_iff_locallyFinitelySatisfiable (hT : REPred (· ∈ T)) :
+    𝗪𝗧𝗖 ⊳ T ↔ T.LocallyFinitelySatisfiable.{0} :=
+  Iff.trans ⟨fun ⟨π⟩ ↦ ⟨π.comp WTC.interpretationInR0⟩, fun ⟨π⟩ ↦ ⟨π.comp WTC.interpretsR0⟩⟩
+    (R0.directInterpretable_iff_locallyFinitelySatisfiable hT)
 
 end interpretability
 

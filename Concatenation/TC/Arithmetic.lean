@@ -520,17 +520,20 @@ $\mathsf{TC}^+$ interprets $\mathsf{Q}$.
 - [Sve09, §3]
 - [Gan09, §3, Theorem 4]
 -/
-instance : 𝗧𝗖⁺ ⊳ 𝗤 where
+def TCPlus.interpretsQ : 𝗧𝗖⁺ ⊳! 𝗤 where
   trln := arithmeticTranslation
   interpret_theory _ hφ := complete.{0} _ _ fun _ _ _ ↦ DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗧𝗖⁺ ⊳ 𝗤 := ⟨TCPlus.interpretsQ⟩
 
 /--
 $\mathsf{TC}$ interprets $\mathsf{Q}$.
 - [Gan09, §3, Theorem 5]
 - [Sve09, §3]
 -/
-instance : 𝗧𝗖 ⊳ 𝗤 :=
-  DirectInterpretation.comp (inferInstance : 𝗧𝗖⁺ ⊳ 𝗤) (inferInstance : 𝗧𝗖 ⊳ 𝗧𝗖⁺)
+def TC.interpretsQ : 𝗧𝗖 ⊳! 𝗤 := TCPlus.interpretsQ.comp TC.interpretsTCPlus
+
+instance : 𝗧𝗖 ⊳ 𝗤 := ⟨TC.interpretsQ⟩
 
 end arithmetic
 

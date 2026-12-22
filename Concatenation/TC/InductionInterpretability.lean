@@ -19,7 +19,7 @@ namespace FFL.FirstOrder.Concatenation
 $\Sigma_n\text{-}\mathsf{TCI}$ and $\mathsf{I}\Sigma_n$ are mutually interpretable.
 - [HH14, Question 3]
 -/
-theorem TCISigma_mutuallyInterpretable_ISigma : ∀ n : ℕ, Nonempty (TCISigma n ⋈ 𝗜𝚺 n)
+theorem TCISigma_mutuallyInterpretable_ISigma : ∀ n : ℕ, TCISigma n ⋈ 𝗜𝚺 n
   | 0 => ⟨⟨TCISigma.interpretationISigma0, binaryInterpretation 0⟩⟩
   | n + 1 => ⟨⟨tallyInterpretation n, binaryInterpretation (n + 1)⟩⟩
 

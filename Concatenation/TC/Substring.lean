@@ -390,9 +390,11 @@ end model
 $\mathsf{TC}$ interprets $\mathsf{TC}^+$ on the thin strings.
 - [Gan09, §3, Lemma 6]
 -/
-instance : 𝗧𝗖 ⊳ 𝗧𝗖⁺ where
+def TC.interpretsTCPlus : 𝗧𝗖 ⊳! 𝗧𝗖⁺ where
   trln := thinTranslation
   interpret_theory _ hφ := complete.{0} _ _ fun _ _ _ ↦ DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗧𝗖 ⊳ 𝗧𝗖⁺ := ⟨TC.interpretsTCPlus⟩
 
 end thin
 

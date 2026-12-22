@@ -171,10 +171,12 @@ $\mathsf{TC}$ with the empty string interprets $\mathsf{TC}$ on the nonempty str
 - [Vis09, Appendix A]
 - [HH14, Theorem 3]
 -/
-instance : 𝗧𝗖ₑ ⊳ 𝗧𝗖 where
+def TCEmpty.interpretsTC : 𝗧𝗖ₑ ⊳! 𝗧𝗖 where
   trln := nonemptyTranslation 𝗧𝗖ₑ
   interpret_theory _ hφ := completeEmpty.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗧𝗖ₑ ⊳ 𝗧𝗖 := ⟨TCEmpty.interpretsTC⟩
 
 end nonempty
 
@@ -502,24 +504,26 @@ $\mathsf{TC}$ interprets $\mathsf{TC}$ with the empty string.
 - [HH14, Theorem 3]
 - [Vis09, Appendix A]
 -/
-instance : 𝗧𝗖 ⊳ 𝗧𝗖ₑ where
+def TC.interpretsTCEmpty : 𝗧𝗖 ⊳! 𝗧𝗖ₑ where
   trln := emptyTranslation 𝗧𝗖
   interpret_theory _ hφ := complete.{0} _ _ fun _ _ _ ↦ DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗧𝗖 ⊳ 𝗧𝗖ₑ := ⟨TC.interpretsTCEmpty⟩
 
 /--
 $\mathsf{TC}$ and $\mathsf{TC}$ with the empty string are mutually interpretable.
 - [Vis09, Appendix A]
 -/
-instance : 𝗧𝗖 ⋈ 𝗧𝗖ₑ := ⟨inferInstance, inferInstance⟩
+instance : 𝗧𝗖 ⋈ 𝗧𝗖ₑ := ⟨⟨TC.interpretsTCEmpty, TCEmpty.interpretsTC⟩⟩
 
-instance : Entailment.Consistent 𝗧𝗖ₑ := DirectInterpretation.consistent (inferInstance : 𝗧𝗖 ⊳ 𝗧𝗖ₑ)
+instance : Entailment.Consistent 𝗧𝗖ₑ := TC.interpretsTCEmpty.consistent
 
 /--
 $\mathsf{TC}$ with the empty string is essentially undecidable.
 - [Hor11, §2]
 -/
 instance : Entailment.EssentiallyUndecidable 𝗧𝗖ₑ :=
-  DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗧𝗖ₑ ⊳ 𝗧𝗖)
+  TCEmpty.interpretsTC.essentiallyUndecidable
 
 end code
 
@@ -954,7 +958,7 @@ end emptyShiftTranslation
 /--
 The interpretation of $\mathsf{TC}$ in $\mathsf{TC}$ with the empty string by `shiftTranslation`.
 -/
-abbrev shiftInterpretation : 𝗧𝗖ₑ ⊳ 𝗧𝗖 where
+abbrev shiftInterpretation : 𝗧𝗖ₑ ⊳! 𝗧𝗖 where
   trln := shiftTranslation
   interpret_theory _ hφ := completeEmpty.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
@@ -963,7 +967,7 @@ abbrev shiftInterpretation : 𝗧𝗖ₑ ⊳ 𝗧𝗖 where
 The interpretation of $\mathsf{TC}$ with the empty string in $\mathsf{TC}$ by
 `emptyShiftTranslation`.
 -/
-abbrev emptyShiftInterpretation : 𝗧𝗖 ⊳ 𝗧𝗖ₑ where
+abbrev emptyShiftInterpretation : 𝗧𝗖 ⊳! 𝗧𝗖ₑ where
   trln := emptyShiftTranslation
   interpret_theory _ hφ := complete.{0} _ _ fun _ _ _ ↦ DirectTranslation.models_translate_of_mem hφ
 
@@ -1182,9 +1186,11 @@ instance (n : ℕ) : TCISigma n ⪯ 𝗧𝗖𝗜 := Entailment.WeakerThan.ofSubs
 $\Sigma_0\text{-}\mathsf{TCI}$ interprets $\mathsf{I}\Sigma_0$.
 - [HH14, Question 3]
 -/
-noncomputable instance TCISigma.interpretationISigma0 : TCISigma 0 ⊳ 𝗜𝚺₀ :=
-  Arithmetic.ISigma0.interpretationInQ.comp <| (inferInstance : 𝗧𝗖 ⊳ 𝗤).comp <|
-    (inferInstance : 𝗧𝗖ₑ ⊳ 𝗧𝗖).comp <| DirectInterpretation.ofWeakerThan (TCISigma 0) 𝗧𝗖ₑ
+noncomputable def TCISigma.interpretationISigma0 : TCISigma 0 ⊳! 𝗜𝚺₀ :=
+  Arithmetic.ISigma0.interpretationInQ.comp <| TC.interpretsQ.comp <|
+    TCEmpty.interpretsTC.comp <| DirectInterpretation.ofWeakerThan (TCISigma 0) 𝗧𝗖ₑ
+
+instance : TCISigma 0 ⊳ 𝗜𝚺₀ := ⟨TCISigma.interpretationISigma0⟩
 
 end notationInduction
 

@@ -273,7 +273,7 @@ The weak theory of concatenation with at least two letters interprets $\mathsf{W
 - [Hor12, §4, Theorem 4.13]
 -/
 @[instance_reducible]
-def WTCLetters.interpretsWTC {a b : α} (h : a ≠ b) : 𝗪𝗧𝗖[α] ⊳ 𝗪𝗧𝗖 where
+def WTCLetters.interpretsWTC {a b : α} (h : a ≠ b) : 𝗪𝗧𝗖[α] ⊳! 𝗪𝗧𝗖 where
   trln := lettersTranslation a b
   interpret_theory φ hφ := completeLetters.{0} _ _ fun _ _ _ _ ↦
     Model.translate_iff.mpr <| models_theory_iff.mp (lettersTranslation.models_WTC h) φ hφ
@@ -283,8 +283,9 @@ The weak theory of concatenation with at least two letters interprets $\mathsf{W
 - [Hor11, §3, Theorem 3.18]
 - [Hor12, §4, Theorem 4.13]
 -/
-noncomputable instance [Nontrivial α] : 𝗪𝗧𝗖[α] ⊳ 𝗪𝗧𝗖 :=
-  WTCLetters.interpretsWTC (exists_pair_ne α).choose_spec.choose_spec
+instance [Nontrivial α] : 𝗪𝗧𝗖[α] ⊳ 𝗪𝗧𝗖 :=
+  let ⟨_, _, h⟩ := exists_pair_ne α
+  ⟨WTCLetters.interpretsWTC h⟩
 
 end letters
 

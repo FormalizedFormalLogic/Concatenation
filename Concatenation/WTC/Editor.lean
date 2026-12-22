@@ -720,9 +720,11 @@ instance [V↓[ℒ⌢] ⊧* WTCEditor] : ((emptyTranslation WTCEditor).Model V)�
 $\mathsf{WTC}$ with the editor axiom interprets $\mathsf{WTC}$ with the empty string and the editor
 axiom.
 -/
-instance : WTCEditor ⊳ WTCEmptyEditor where
+def interpretsWTCEmptyEditor : WTCEditor ⊳! WTCEmptyEditor where
   trln := emptyTranslation WTCEditor
   interpret_theory _ hφ := complete.{0} _ _ fun _ _ _ ↦ DirectTranslation.models_translate_of_mem hφ
+
+instance : WTCEditor ⊳ WTCEmptyEditor := ⟨interpretsWTCEmptyEditor⟩
 
 end code
 
@@ -733,6 +735,7 @@ $\mathsf{WTC}$ with the empty string and the editor axiom does not interpret $\m
 - [HH14, Question 1]
 -/
 theorem WTCEmptyEditor.notInterprets_TCEmpty : WTCEmptyEditor ⋫ 𝗧𝗖ₑ :=
-  (WTCEditor.notInterprets_TC.of_left inferInstance).of_right inferInstance
+  (WTCEditor.notInterprets_TC.of_left WTCEditor.interpretsWTCEmptyEditor).of_right
+    TCEmpty.interpretsTC
 
 end FFL.FirstOrder.Concatenation

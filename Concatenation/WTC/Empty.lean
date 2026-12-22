@@ -467,10 +467,12 @@ end WTCEmpty
 $\mathsf{WTC}$ with the empty string interprets $\mathsf{WTC}$ on the nonempty strings.
 - [HH14, Theorem 3]
 -/
-instance : 𝗪𝗧𝗖ₑ ⊳ 𝗪𝗧𝗖 where
+def WTCEmpty.interpretsWTC : 𝗪𝗧𝗖ₑ ⊳! 𝗪𝗧𝗖 where
   trln := nonemptyTranslation 𝗪𝗧𝗖ₑ
   interpret_theory _ hφ := completeEmpty.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗪𝗧𝗖ₑ ⊳ 𝗪𝗧𝗖 := ⟨WTCEmpty.interpretsWTC⟩
 
 namespace WTC
 
@@ -681,23 +683,26 @@ end WTC
 $\mathsf{WTC}$ interprets $\mathsf{WTC}$ with the empty string.
 - [HH14, Theorem 3]
 -/
-instance : 𝗪𝗧𝗖 ⊳ 𝗪𝗧𝗖ₑ where
+def WTC.interpretsWTCEmpty : 𝗪𝗧𝗖 ⊳! 𝗪𝗧𝗖ₑ where
   trln := WTC.emptyTranslation
   interpret_theory _ hφ := complete.{0} _ _ fun _ _ _ ↦ DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗪𝗧𝗖 ⊳ 𝗪𝗧𝗖ₑ := ⟨WTC.interpretsWTCEmpty⟩
 
 /--
 $\mathsf{WTC}$ and $\mathsf{WTC}$ with the empty string are mutually interpretable.
 - [HH14, Theorem 3]
 -/
-instance : 𝗪𝗧𝗖 ⋈ 𝗪𝗧𝗖ₑ := ⟨inferInstance, inferInstance⟩
+instance : 𝗪𝗧𝗖 ⋈ 𝗪𝗧𝗖ₑ := ⟨⟨WTC.interpretsWTCEmpty, WTCEmpty.interpretsWTC⟩⟩
 
 /--
 $\mathsf{WTC}$ with the empty string interprets $\mathsf{R}_0$.
 - [HH14, Theorem 1]
 - [Hor12, §4, Theorem 4.1]
 -/
-instance : 𝗪𝗧𝗖ₑ ⊳ 𝗥₀ :=
-  DirectInterpretation.comp (inferInstance : 𝗪𝗧𝗖 ⊳ 𝗥₀) (inferInstance : 𝗪𝗧𝗖ₑ ⊳ 𝗪𝗧𝗖)
+def WTCEmpty.interpretsR0 : 𝗪𝗧𝗖ₑ ⊳! 𝗥₀ := WTC.interpretsR0.comp WTCEmpty.interpretsWTC
+
+instance : 𝗪𝗧𝗖ₑ ⊳ 𝗥₀ := ⟨WTCEmpty.interpretsR0⟩
 
 /--
 $\mathsf{WTC}$ with the empty string is essentially undecidable.
@@ -705,7 +710,7 @@ $\mathsf{WTC}$ with the empty string is essentially undecidable.
 - [Hor12, §4, Corollary 4.11]
 -/
 instance : Entailment.EssentiallyUndecidable 𝗪𝗧𝗖ₑ :=
-  DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗪𝗧𝗖ₑ ⊳ 𝗥₀)
+  WTCEmpty.interpretsR0.essentiallyUndecidable
 
 /--
 $\mathsf{WTC}$ with the empty string is undecidable.

@@ -48,16 +48,18 @@ instance {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
 $\mathsf{PA}$ interprets $\mathsf{TCI}$ by the bijective binary numerals.
 - [Gan09, §1]
 -/
-noncomputable instance binaryInterpretationPA : 𝗣𝗔 ⊳ 𝗧𝗖𝗜 where
+noncomputable def binaryInterpretationPA : 𝗣𝗔 ⊳! 𝗧𝗖𝗜 where
   trln := binaryTranslation 𝗣𝗔
   interpret_theory _ hφ := Arithmetic.complete.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗣𝗔 ⊳ 𝗧𝗖𝗜 := ⟨binaryInterpretationPA⟩
 
 /--
 $\mathsf{TCI}$ interprets $\mathsf{PA}$ by the tallies.
 - [Gan09, §1]
 -/
-instance tallyInterpretationPA : 𝗧𝗖𝗜 ⊳ 𝗣𝗔 where
+def tallyInterpretationPA : 𝗧𝗖𝗜 ⊳! 𝗣𝗔 where
   trln := (tallyTranslation 0).ofWeakerThan
   interpret_theory _ hφ := completeEmpty.{0} _ _ fun V _ _ ↦ by
     have : Nonempty V := ⟨∅⟩
@@ -74,10 +76,12 @@ instance tallyInterpretationPA : 𝗧𝗖𝗜 ⊳ 𝗣𝗔 where
       (Tarski.Structure.ElementaryEquiv.modelsTheory (M₁ := TallyNumber V)).mp inferInstance
     simpa using DirectTranslation.models_translate_of_mem (π := tallyTranslation 0) hφ
 
+instance : 𝗧𝗖𝗜 ⊳ 𝗣𝗔 := ⟨tallyInterpretationPA⟩
+
 /--
 $\mathsf{TCI}$ and $\mathsf{PA}$ are mutually interpretable.
 - [Gan09, §1]
 -/
-noncomputable instance : 𝗧𝗖𝗜 ⋈ 𝗣𝗔 := ⟨tallyInterpretationPA, binaryInterpretationPA⟩
+instance : 𝗧𝗖𝗜 ⋈ 𝗣𝗔 := ⟨⟨tallyInterpretationPA, binaryInterpretationPA⟩⟩
 
 end FFL.FirstOrder.Concatenation

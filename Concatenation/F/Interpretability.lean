@@ -190,10 +190,12 @@ $\mathsf{F}$ interprets $\mathsf{TC}$ with the empty string on the hereditarily 
 - [Gan09, §4, Lemma 8]
 - [Hor11, §2, Theorem 2.12]
 -/
-instance : 𝗙 ⊳ 𝗧𝗖ₑ where
+def F.interpretsTCEmpty : 𝗙 ⊳! 𝗧𝗖ₑ where
   trln := tameTranslation
   interpret_theory _ hφ := completeEmpty.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗙 ⊳ 𝗧𝗖ₑ := ⟨F.interpretsTCEmpty⟩
 
 /--
 `x` can be cancelled on both sides.
@@ -377,40 +379,44 @@ instance {V : Type} [ConcatenationEmptyStructure V] [V↓[ℒ⌢ₑ] ⊧* 𝗧�
 $\mathsf{TC}$ with the empty string interprets $\mathsf{F}$ on the hereditarily radical strings.
 - [Hor11, §2, Theorem 2.12]
 -/
-instance : 𝗧𝗖ₑ ⊳ 𝗙 where
+def TCEmpty.interpretsF : 𝗧𝗖ₑ ⊳! 𝗙 where
   trln := radicalTranslation
   interpret_theory _ hφ := completeEmpty.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance : 𝗧𝗖ₑ ⊳ 𝗙 := ⟨TCEmpty.interpretsF⟩
 
 /--
 $\mathsf{F}$ interprets $\mathsf{TC}$.
 - [Gan09, §4, Lemma 8]
 - [Hor11, §2, Theorem 2.12]
 -/
-instance : 𝗙 ⊳ 𝗧𝗖 :=
-  DirectInterpretation.comp (inferInstance : 𝗧𝗖ₑ ⊳ 𝗧𝗖) (inferInstance : 𝗙 ⊳ 𝗧𝗖ₑ)
+def F.interpretsTC : 𝗙 ⊳! 𝗧𝗖 := TCEmpty.interpretsTC.comp F.interpretsTCEmpty
+
+instance : 𝗙 ⊳ 𝗧𝗖 := ⟨F.interpretsTC⟩
 
 /--
 $\mathsf{TC}$ interprets $\mathsf{F}$.
 - [Hor11, §2, Theorem 2.12]
 -/
-instance : 𝗧𝗖 ⊳ 𝗙 :=
-  DirectInterpretation.comp (inferInstance : 𝗧𝗖ₑ ⊳ 𝗙) (inferInstance : 𝗧𝗖 ⊳ 𝗧𝗖ₑ)
+def TC.interpretsF : 𝗧𝗖 ⊳! 𝗙 := TCEmpty.interpretsF.comp TC.interpretsTCEmpty
+
+instance : 𝗧𝗖 ⊳ 𝗙 := ⟨TC.interpretsF⟩
 
 /--
 $\mathsf{F}$ and $\mathsf{TC}$ with the empty string are mutually interpretable.
 - [Hor11, §2, Theorem 2.12]
 -/
-instance : 𝗙 ⋈ 𝗧𝗖ₑ := ⟨inferInstance, inferInstance⟩
+instance : 𝗙 ⋈ 𝗧𝗖ₑ := ⟨⟨F.interpretsTCEmpty, TCEmpty.interpretsF⟩⟩
 
 /--
 $\mathsf{F}$ and $\mathsf{TC}$ are mutually interpretable.
 - [Hor11, §2, Theorem 2.12]
 - [Gan09, §4, Theorem 6]
 -/
-instance : 𝗙 ⋈ 𝗧𝗖 := ⟨inferInstance, inferInstance⟩
+instance : 𝗙 ⋈ 𝗧𝗖 := ⟨⟨F.interpretsTC, TC.interpretsF⟩⟩
 
-instance : Entailment.Consistent 𝗙 := DirectInterpretation.consistent (inferInstance : 𝗧𝗖 ⊳ 𝗙)
+instance : Entailment.Consistent 𝗙 := TC.interpretsF.consistent
 
 /--
 $\mathsf{F}$ is essentially undecidable.
@@ -418,7 +424,7 @@ $\mathsf{F}$ is essentially undecidable.
 - [Gan09, §4]
 -/
 instance : Entailment.EssentiallyUndecidable 𝗙 :=
-  DirectInterpretation.essentiallyUndecidable (inferInstance : 𝗙 ⊳ 𝗧𝗖)
+  F.interpretsTC.essentiallyUndecidable
 
 /--
 Are $\mathsf{F}$ and $\mathsf{TC}$,

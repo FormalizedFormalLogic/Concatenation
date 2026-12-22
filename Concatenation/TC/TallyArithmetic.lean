@@ -637,10 +637,12 @@ instance {V : Type*} [ConcatenationEmptyStructure V] [V↓[ℒ⌢ₑ] ⊧* TCISi
 $\Sigma_{n+1}\text{-}\mathsf{TCI}$ interprets $\mathsf{I}\Sigma_{n+1}$.
 - [HH14, Question 3]
 -/
-instance tallyInterpretation : TCISigma (n + 1) ⊳ 𝗜𝚺 (n + 1) where
+def tallyInterpretation : TCISigma (n + 1) ⊳! 𝗜𝚺 (n + 1) where
   trln := tallyTranslation n
   interpret_theory _ hφ := completeEmpty.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance : TCISigma (n + 1) ⊳ 𝗜𝚺 (n + 1) := ⟨tallyInterpretation n⟩
 
 end translation
 

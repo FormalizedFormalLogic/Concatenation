@@ -408,9 +408,11 @@ $\mathsf{I}\Sigma_n$ interprets $\Sigma_n\text{-}\mathsf{TCI}$ by the bijective 
 - [HH14, Question 3]
 - [Gan09, Lemma 4]
 -/
-noncomputable instance binaryInterpretation (n : ℕ) : 𝗜𝚺 n ⊳ TCISigma n where
+noncomputable def binaryInterpretation (n : ℕ) : 𝗜𝚺 n ⊳! TCISigma n where
   trln := binaryTranslation (𝗜𝚺 n)
   interpret_theory _ hφ := Arithmetic.complete.{0} _ _ fun _ _ _ ↦
     DirectTranslation.models_translate_of_mem hφ
+
+instance (n : ℕ) : 𝗜𝚺 n ⊳ TCISigma n := ⟨binaryInterpretation n⟩
 
 end FFL.FirstOrder.Concatenation

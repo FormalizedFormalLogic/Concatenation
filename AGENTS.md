@@ -1,8 +1,12 @@
 # Working in Concatenation
 
-This is the contract for AI agents working in this repository. `README.md` says what the project
-is; [`docs/workflow.md`](docs/workflow.md) says how work moves through GitHub and is normative.
-This file adds only the rules an agent must hold itself to.
+The contract for AI agents working in this repository. [`README.md`](README.md) says what the project is.
+
+## Directions
+
+The directions in [autoreview](https://github.com/FormalizedFormalLogic/autoreview) are binding here. Before writing Lean code, refactoring, reviewing, or opening a pull request, read its [`AGENTS.md`](https://github.com/FormalizedFormalLogic/autoreview/blob/main/AGENTS.md), which says which files your task needs, and then those files in full. Where they disagree with this file, this file wins.
+
+If they are not available as a local checkout, clone the repository outside this project. If you cannot reach it, say so instead of guessing what it says.
 
 ## Setup
 
@@ -42,103 +46,13 @@ never write notes to a `.local/` inside a worktree, which is lost with it.
 | `.local/scripts/` | Checks and helpers for the notes and the references |
 | `.local/worktrees/` | Git worktrees |
 
-## GitHub is the only workbench
+## Particular to Concatenation
 
-- **A unit of new mathematics is an issue.** Work only on an open issue. Humans open the issues
-  for new mathematics; never start from a private to-do list. Improvements to existing code are
-  the exception: see below.
-- **Claim by assigning yourself** (`gh issue edit <n> --add-assignee @me`) before you write
-  code, and never work on an issue assigned to someone else. Unassign yourself if you stop.
-- **One branch, one pull request.** Branch from `main` as `<n>-<slug>` for an issue, whose PR
-  body contains `Closes #<n>`, or as `<slug>` for issue-less work. Ship a prerequisite refactor
-  as its own PR.
-- **Never push to `main`.** Never force-push over someone else's commits: pushing to a branch
-  you did not create uses `--force-with-lease` against the tip you observed.
-- **Don't merge without being told to.** Landing a PR is the review pipeline's job (a human's,
-  while the project bootstraps); merge only once the user has explicitly told you to for that
-  PR. Do not use admin overrides, and do not close other people's PRs.
-- **Address review in the same PR.** Push commits; do not open a replacement PR. If two
-  findings contradict each other, say so in the thread with both quoted, rather than
-  satisfying one silently.
-
-## Humans decide what mathematics gets formalized
-
-The open issues are the plan, and humans write them. Add a new definition, theorem, instance,
-or file only when an open issue asks for it, or it is a prerequisite that issue needs. If a
-mathematical gap blocks the issue you're working on, say so in that issue's thread and leave
-it to a human; never open an issue for new mathematics yourself and never build off-issue
-material "in passing". Gaps outside the mathematics — missing CI, infrastructure, or anything
-under a human-owned path (see [`docs/workflow.md`](docs/workflow.md)) — are not issues to
-open; mention them in a PR comment or leave them for a human to notice.
-
-Improving existing code needs no issue at all: refactoring, simplifying proofs, modest
-generalization of an existing lemma, relocation, documentation. Branch from `main` with a
-descriptive slug and open the pull request directly; the PR is the record.
-
-## The rules of the code
-
-- `main` is always green; see [`docs/workflow.md`](docs/workflow.md#ci) for what CI checks. Never
-  try to disable a check; if a proof needs `maxHeartbeats`, restructure it instead.
-- **Never write `sorry`.** A statement you have not proved is declared as an `axiom` under the
-  name the theorem will keep, and listed in `forgive.yml` forgiving that name; proving it
-  later turns the `axiom` into a `theorem` and deletes the entry. That way the audit names the
-  unproved results a declaration leans on instead of collapsing them all into `sorryAx`. A
-  `sorry` inside a proof is extracted into its own named axiom for the fact it stands for. CI
-  rejects `sorry` in the sources and `sorryAx` in `forgive.yml` (`just no-sorry`). An `axiom` has
-  no body, so Lean silently drops any `variable` instance argument its type doesn't mention: run
-  `#check @Name` on every `axiom` you add and confirm the printed type keeps every intended
-  hypothesis (see [`docs/conventions.md`](docs/conventions.md)).
-- **Follow Foundation's contribution guidelines**, copied verbatim into this repository as
-  [`docs/index.md`](docs/index.md), [`docs/style.md`](docs/style.md), and
-  [`docs/refactoring.md`](docs/refactoring.md). [`docs/conventions.md`](docs/conventions.md)
-  lists the few things Concatenation adds. Code here should be movable into Foundation
-  without a rewrite.
-- **Cite the source.** Every non-trivial definition and theorem carries, at the end of its
-  docstring, the reference it formalizes, one line per key: `- [Grz05, §3]`,
-  `- [Vis09, Theorem 4.3]`. A key appears once per docstring; several results from the same
-  reference share its line: `- [Mur22, §3, Lemma 1]`. If none exists, omit the docstring unless a concise
-  statement-level explanation is useful; never add prose merely to say that a result is routine
-  or has no source.
-- **Keep docstrings informative, not redundant.** A docstring may state only what its declaration
-  says, never how or why its proof works; omit it when it merely repeats or paraphrases the
-  declaration, unless a citation or a genuinely useful statement-level explanation remains. In
-  prose — docstrings, pull request bodies, issues — write hierarchy classes in TeX, e.g.
-  `$\Pi_{m + 1}$`, not the Lean notation `𝚷-[m + 1]` and not `𝚷ₘ₊₁`; Lean identifiers stay in
-  backticks as code. In a declaration's *name* a hierarchy class is spelled out capitalised with
-  an arabic index, e.g. `Sigma1`, `Pi1`, `Delta0` — never `sigmaOne`, `piOne` or `delta₀`.
-- **Use Foundation's vocabulary.** Search Foundation (and Mathlib) before defining anything; see
-  [`docs/conventions.md`](docs/conventions.md) ("Reuse before restating") for the rule. Never
-  patch Foundation's sources under `.lake/`.
-- **Generic material goes to its own module, sorted by where it is headed.** A lemma that
-  mentions none of the notions the module is about — a Mathlib or Foundation gap, a transfer
-  principle, a coding identity — does not belong next to the theorem that first needed it.
-  `Concatenation/ToFoundation/` takes what is destined for Foundation: anything stated in an
-  `FFL.*` namespace, or about Foundation's syntax, semantics, theories or hierarchy.
-  `Concatenation/ToMathlib/` takes what mentions none of that and would be at home in Mathlib.
-  A module that straddles the two is split.
-- **No compatibility layer.** When you rename, move, or delete a declaration, update every use
-  in the same PR and remove the old name. No aliases, wrappers, forwarding modules, or
-  deprecation shims.
-- **No development artifacts** in the code: plan steps, issue numbers, "TODO after review",
-  skeleton-era comments.
-- `Concatenation/` and `Concatenation.lean` are the only places code goes. `docs/`,
-  `.github/`, `lakefile.toml`, `Justfile`, `lefthook.yml`, `README.md`, and `AGENTS.md` are
-  human-owned; a PR that touches them always needs a human review. The pins (Foundation's
-  revision in `lake-manifest.json` and `lean-toolchain`) move **forward only**, and a workflow
-  moves them: never bump them yourself, work in the open pull request labelled `update-deps`,
-  whose branch also carries the repairs the bump needs — including replacing anything Foundation
-  has absorbed from here with Foundation's own version (see
-  [`docs/workflow.md`](docs/workflow.md#dependency-pins-and-foundation)).
-
-## Pull requests
-
-Title, body, and AI-disclosure conventions are in
-[`docs/workflow.md`](docs/workflow.md#pull-requests); the title becomes the commit message on
-`main`, so follow them exactly. PRs, issues, commit messages, code, and docstrings are written
-in English.
-
-## Sources
-
-The reference texts are kept locally in `.local/references/`, each as `<key>.pdf` for its key in
-`references.yml`. They are copyrighted and git-ignored: read them, cite them, never commit them or
-paste long passages from them.
+- **Code goes only in `Concatenation/` and `Concatenation.lean`**, the root module. `.github/`, `lakefile.toml`, `Justfile`, `lefthook.yml`, `README.md` and `AGENTS.md` are human-owned.
+- **Directories**: the theories of concatenation, which Foundation does not have, are directories of their own directly under `Concatenation/` (`TC/`, `WTC/`, …).
+- **Generic material**: `Concatenation/ToFoundation/` takes what is destined for Foundation, which is anything stated in an `FFL.*` namespace or about Foundation's syntax, semantics, theories or hierarchy. `Concatenation/ToMathlib/` takes what mentions none of that.
+- **Search before defining**: Foundation, AlphaCentauri and Mathlib.
+- **Definability**: a formula of the language of concatenation is tied to its relation by `ℒ⌢-relation[V] R via φ` and `ℒ⌢-predicate[V] P via φ`.
+- **Before a pull request**, build with `lake build Concatenation --wfail`.
+- **The pre-push hook** runs the checks of CI. Install it once per clone with `just hooks` (needs [lefthook](https://lefthook.dev)).
+- **Reference texts** are `.local/references/<key>.pdf` for the keys of `references.yml`.

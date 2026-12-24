@@ -34,9 +34,6 @@ no-sorry:
     fi
     echo "no-sorry: ok"
 
-check-pr-title title:
-    PR_TITLE={{ quote(title) }} python3 .github/scripts/check-pr-title.py
-
 open-problems:
     lake exe open_problems Concatenation --repository FormalizedFormalLogic/Concatenation \
       --output pages/open-problems/open-problems.json

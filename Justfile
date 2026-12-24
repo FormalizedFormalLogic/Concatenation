@@ -34,12 +34,6 @@ no-sorry:
     fi
     echo "no-sorry: ok"
 
-check-pr-title title:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    script=$(curl -fsSL https://raw.githubusercontent.com/FormalizedFormalLogic/automation/main/scripts/check-pr-title.py)
-    PR_TITLE={{ quote(title) }} python3 -c "$script"
-
 open-problems:
     lake exe open_problems Concatenation --repository FormalizedFormalLogic/Concatenation \
       --output pages/open-problems/open-problems.json

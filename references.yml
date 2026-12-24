@@ -1,8 +1,9 @@
 # Bibliography for Concatenation, in Hayagriva YAML format.
 # https://github.com/typst/hayagriva/blob/main/docs/file-format.md
 #
-# The keys are the citation keys used in docstrings, e.g. `- [Grz05, §3]`;
-# see docs/conventions.md. Entries are sorted by key.
+# The keys are the citation keys used in docstrings, e.g. `- [Grz05]`; see
+# https://github.com/FormalizedFormalLogic/automation.
+# Entries are sorted by key.
 
 Cio24:
   type: Article

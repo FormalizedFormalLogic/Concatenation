@@ -25,6 +25,3 @@ import-graph:
 
 mk-all:
     lake exe mk_all --lib Concatenation --module
-
-hooks:
-    lefthook install

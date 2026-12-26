@@ -49,8 +49,8 @@ never write notes to a `.local/` inside a worktree, which is lost with it.
 ## Particular to Concatenation
 
 - **Code goes only in `Concatenation/` and `Concatenation.lean`**, the root module. `.github/`, `lakefile.toml`, `Justfile`, `README.md` and `AGENTS.md` are human-owned.
-- **Directories**: the theories of concatenation, which Foundation does not have, are directories of their own directly under `Concatenation/` (`TC/`, `WTC/`, …).
-- **Generic material**: `Concatenation/ToFoundation/` takes what is destined for Foundation, which is anything stated in an `FFL.*` namespace or about Foundation's syntax, semantics, theories or hierarchy. `Concatenation/ToMathlib/` takes what mentions none of that.
+- **Directories**: the theories of concatenation, which Foundation does not have, are under `Concatenation/FirstOrder/Concatenation/`, beside where Foundation has `Arithmetic/` and `SetTheory/`.
+- **The Mathlib supplement** is `Concatenation/ToMathlib/`.
 - **Search before defining**: Foundation, AlphaCentauri and Mathlib.
 - **Definability**: a formula of the language of concatenation is tied to its relation by `ℒ⌢-relation[V] R via φ` and `ℒ⌢-predicate[V] P via φ`.
 - **Before a pull request**, build with `lake build Concatenation --wfail`.

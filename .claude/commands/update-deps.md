@@ -33,13 +33,13 @@ Otherwise the bump is red and it is yours to repair:
    on top of it, so your local copy may be behind.
 3. Build. Read the compiler's complaints against the upstream's own diff over the range the body's
    table links, and repair this repository: renames, changed signatures, lemmas that moved.
-   Where an upstream deletes something this repository still uses, move it here, under
-   `Concatenation/ToFoundation/` or `Concatenation/ToMathlib/`.
+   Where an upstream deletes something this repository still uses, move it here, to the
+   path it had there, or to `Concatenation/ToMathlib/`.
 4. Then, whether or not the build complained, align with what the upstreams now have. The
    compiler sees a duplicate only when both copies are imported together, so a local copy of
    something Foundation or AlphaCentauri has since absorbed builds silently and stays forever
-   unless you look. Take every declaration under `Concatenation/ToFoundation/` and
-   `Concatenation/ToMathlib/`, search `.lake/packages/Foundation` and
+   unless you look. Take every declaration under `Concatenation/` outside
+   `Concatenation/FirstOrder/Concatenation/` and `Concatenation/FirstOrder/Sequence/`, search `.lake/packages/Foundation` and
    `.lake/packages/AlphaCentauri` for it — by name, and by statement for whatever the upstream
    diff added or moved — and wherever an upstream has the same result, its version wins: delete
    the local copy, import theirs, and adapt every call site, leaving no wrapper behind. Keep

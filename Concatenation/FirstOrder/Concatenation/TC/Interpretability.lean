@@ -57,7 +57,7 @@ def isMatrixStringDef : ArithmeticSemisentence 1 :=
   “x. ¬!matrixCodeDef x 1 0 0 1 ∧ ∃ p q r s, !matrixCodeDef x p q r s ∧ p * s = q * r + 1”
 
 instance isMatrixString_defined : ℒₒᵣ-predicate[V] IsMatrixString via isMatrixStringDef :=
-  ⟨fun v ↦ by simp [isMatrixStringDef, Matrix.comp_vecCons'', IsMatrixString]⟩
+  ⟨fun v ↦ by simp [isMatrixStringDef, IsMatrixString]⟩
 
 instance isMatrixString_definable : ℒₒᵣ-predicate[V] IsMatrixString :=
   isMatrixString_defined.to_definable
@@ -79,7 +79,7 @@ def matrixMulGraphDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
     !matrixCodeDef z (p * p' + q * r') (p * q' + q * s') (r * p' + s * r') (r * q' + s * s')”
 
 instance matrixMulGraph_defined : 𝚺ᴬ₁-Relation₃[V] MatrixMulGraph via matrixMulGraphDef :=
-  .mk fun v ↦ by simp [matrixMulGraphDef, Matrix.comp_vecCons'', MatrixMulGraph]
+  .mk fun v ↦ by simp [matrixMulGraphDef, MatrixMulGraph]
 
 instance matrixMulGraph_definable : 𝚺ᴬ₁-Relation₃[V] MatrixMulGraph :=
   matrixMulGraph_defined.to_definable
@@ -205,11 +205,11 @@ def matrixTranslation : DirectTranslation 𝗣𝗔⁻ ℒ⌢ where
     have he (i) : IsMatrixString (e i) := by simpa [Semiformula.Operator.val] using he i
     cases f
     · suffices ∃! y : V, IsMatrixString y ∧ y = matrixCode 1 0 1 1 by
-        simpa [Semiformula.Operator.val, Matrix.comp_vecCons'']
+        simpa [Semiformula.Operator.val]
       use matrixCode 1 0 1 1
       simp [isMatrixString_zero]
     · suffices ∃! y : V, IsMatrixString y ∧ y = matrixCode 1 1 0 1 by
-        simpa [Semiformula.Operator.val, Matrix.comp_vecCons'']
+        simpa [Semiformula.Operator.val]
       use matrixCode 1 1 0 1
       simp [isMatrixString_one]
     · rw [Matrix.fun_eq_vec_two e]
@@ -240,11 +240,11 @@ lemma struc_eq : Model.struc matrixTranslation V = @standardModel _ concatenatio
       cases f
       · symm
         apply Model.func_iff.mpr
-        simp [matrixTranslation, Semiformula.Operator.val, Matrix.comp_vecCons'']
+        simp [matrixTranslation, Semiformula.Operator.val]
         rfl
       · symm
         apply Model.func_iff.mpr
-        simp [matrixTranslation, Semiformula.Operator.val, Matrix.comp_vecCons'']
+        simp [matrixTranslation, Semiformula.Operator.val]
         rfl
       · conv_lhs => rw [Matrix.fun_eq_vec_two v]
         rfl)
@@ -352,13 +352,13 @@ instance : (matrixTranslation.Model V)↓[ℒ⌢] ⊧* 𝗧𝗖 := by
   intro σ hσ
   cases hσ
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
-  case concatAssoc => simpa [models_iff] using matrixTranslation.append_assoc (V := V)
+  case concatAssoc => simpa using matrixTranslation.append_assoc (V := V)
   case editor =>
-    simpa [models_iff] using fun a b c d ↦
+    simpa using fun a b c d ↦
       matrixTranslation.editor (V := V) (a := a) (b := b) (c := c) (d := d)
-  case zeroNeConcat => simpa [models_iff] using matrixTranslation.zero_ne_append (V := V)
-  case oneNeConcat => simpa [models_iff] using matrixTranslation.one_ne_append (V := V)
-  case zeroNeOne => simpa [models_iff] using matrixTranslation.zero_ne_one (V := V)
+  case zeroNeConcat => simpa using matrixTranslation.zero_ne_append (V := V)
+  case oneNeConcat => simpa using matrixTranslation.one_ne_append (V := V)
+  case zeroNeOne => simpa using matrixTranslation.zero_ne_one (V := V)
 
 end matrixTranslation
 

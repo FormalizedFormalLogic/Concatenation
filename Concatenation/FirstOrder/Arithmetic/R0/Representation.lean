@@ -46,7 +46,7 @@ lemma eval_cobhamRepresentation₂_numeral_iff {f : ℕ → ℕ → ℕ} (hf : C
     hf.comp (Computable.fst.comp Computable.unpair) (Computable.snd.comp Computable.unpair)
   have := models_of_provable (M := V) inferInstance <|
     cobhamRepresentation_spec hf' (Nat.pair m n)
-  simp [models_iff] at this
+  simp at this
   simp [cobhamRepresentation₂, isPair_numeral_iff, this]
 
 section value

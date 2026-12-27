@@ -25,28 +25,28 @@ variable [V↓[ℒ⌢] ⊧* 𝗪𝗧𝗖]
 
 lemma append_assoc (u : FreeSemigroup Bool) (h : IsSubstring (x ++ y ++ z) (ofFreeSemigroup u) ∨
     IsSubstring (x ++ (y ++ z)) (ofFreeSemigroup u)) : x ++ y ++ z = x ++ (y ++ z) := by
-  have := by simpa [models_iff] using Theory.models V _ (IsWTCAxiom.concatAssoc u)
+  have := by simpa using Theory.models V _ (IsWTCAxiom.concatAssoc u)
   exact this x y z h
 
 lemma editor (u : FreeSemigroup Bool) (h : x ++ y = s ++ t)
     (hu : IsSubstring (x ++ y) (ofFreeSemigroup u)) : (x = s ∧ y = t) ∨
     ∃ w, (x ++ w = s ∧ y = w ++ t) ∨ (x = s ++ w ∧ w ++ y = t) := by
-  have := by simpa [models_iff] using Theory.models V _ (IsWTCAxiom.editor u)
+  have := by simpa using Theory.models V _ (IsWTCAxiom.editor u)
   exact this x y s t h hu
 
 @[simp]
 lemma append_ne_zero (x y : V) : x ++ y ≠ 0 := by
-  have := by simpa [models_iff] using Theory.models V _ IsWTCAxiom.concatNeZero
+  have := by simpa using Theory.models V _ IsWTCAxiom.concatNeZero
   exact this x y
 
 @[simp]
 lemma append_ne_one (x y : V) : x ++ y ≠ 1 := by
-  have := by simpa [models_iff] using Theory.models V _ IsWTCAxiom.concatNeOne
+  have := by simpa using Theory.models V _ IsWTCAxiom.concatNeOne
   exact this x y
 
 @[simp]
 protected lemma zero_ne_one : (0 : V) ≠ 1 := by
-  simpa [models_iff] using Theory.models V _ IsWTCAxiom.zeroNeOne
+  simpa using Theory.models V _ IsWTCAxiom.zeroNeOne
 
 @[simp]
 protected lemma one_ne_zero : (1 : V) ≠ 0 := WTC.zero_ne_one.symm
@@ -200,7 +200,7 @@ theorem sigma1_completeness {σ : ConcatenationSentence}
     𝗪𝗧𝗖 ⊢ σ := by
   apply complete.{0}
   intro V _ _
-  simpa [models_iff, Matrix.empty_eq, Empty.eq_elim] using
+  simpa [Matrix.empty_eq, Empty.eq_elim] using
     sigma_one_upward (WTC.ofFreeSemigroupEmbedding V) hσ ![] Empty.elim (models_iff.mp h)
 
 end sigma1

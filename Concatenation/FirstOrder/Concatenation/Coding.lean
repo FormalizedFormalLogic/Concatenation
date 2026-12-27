@@ -68,8 +68,8 @@ lemma mem_range_encode_rel_iff {k r : ℕ} :
 instance : (ℒ⌢).LORDefinable where
   func := .mkSigma “k f. (k = 0 ∧ f = 0) ∨ (k = 0 ∧ f = 1) ∨ (k = 2 ∧ f = 0)”
   rel := .mkSigma “k r. k = 2 ∧ r = 0”
-  func_iff {k c} := by simpa [models_iff] using! mem_range_encode_func_iff
-  rel_iff {k c} := by simpa [models_iff] using! mem_range_encode_rel_iff
+  func_iff {k c} := by simpa using! mem_range_encode_func_iff
+  rel_iff {k c} := by simpa using! mem_range_encode_rel_iff
 
 end Language.Concatenation
 
@@ -109,8 +109,8 @@ lemma mem_range_encode_func_iff {n k f : ℕ} :
 instance {n : ℕ} : (ℒ⌢[Fin n]).LORDefinable where
   func := .mkSigma “k f. (k = 0 ∧ f < ↑n) ∨ (k = 2 ∧ f = 0)”
   rel := .mkSigma “k r. k = 2 ∧ r = 0”
-  func_iff {k c} := by simpa [models_iff] using! mem_range_encode_func_iff
-  rel_iff {k c} := by simpa [models_iff] using! Concatenation.mem_range_encode_rel_iff
+  func_iff {k c} := by simpa using! mem_range_encode_func_iff
+  rel_iff {k c} := by simpa using! Concatenation.mem_range_encode_rel_iff
 
 end Language.ConcatenationLetters
 
@@ -223,8 +223,8 @@ instance : (ℒ⌢ₑ).LORDefinable where
   func := .mkSigma “k f. (k = 0 ∧ f = 0) ∨ (k = 0 ∧ f = 1) ∨ (k = 0 ∧ f = 2) ∨ (k = 2 ∧ f = 0)”
   rel := .mkSigma “k r. k = 2 ∧ r = 0”
   func_iff {k c} := by
-    simpa [models_iff] using! concatenationEmpty.mem_range_encode_func_iff
-  rel_iff {k c} := by simpa [models_iff] using! concatenationEmpty.mem_range_encode_rel_iff
+    simpa using! concatenationEmpty.mem_range_encode_func_iff
+  rel_iff {k c} := by simpa using! concatenationEmpty.mem_range_encode_rel_iff
 
 end Language
 

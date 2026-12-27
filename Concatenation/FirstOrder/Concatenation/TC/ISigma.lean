@@ -257,23 +257,23 @@ lemma models_TCISigma (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ 𝚺 s] : 
   intro σ hσ
   cases hσ with
   | notationInduction φ hφ =>
-    simpa [models_iff, Semiformula.eval_univCl] using
+    simpa [Semiformula.eval_univCl] using
       fun ε ↦ eval_notationInduction c empty zero one append s hφ.hierarchy ε
   | tcEmpty σ hσ =>
     cases hσ with
     | equal _ hφ => exact models_theory_iff.mp inferInstance _ hφ
     | emptyConcat =>
-      suffices ∀ x : W, ∅ ++ x = x by simpa [models_iff]
+      suffices ∀ x : W, ∅ ++ x = x by simpa
       intro x
       obtain ⟨a, rfl⟩ := hc x
       rw [← empty, ← append, zero_binaryAppend]
     | concatEmpty =>
-      suffices ∀ x : W, x ++ ∅ = x by simpa [models_iff]
+      suffices ∀ x : W, x ++ ∅ = x by simpa
       intro x
       obtain ⟨a, rfl⟩ := hc x
       rw [← empty, ← append, binaryAppend_zero]
     | concatAssoc =>
-      suffices ∀ x y z : W, x ++ y ++ z = x ++ (y ++ z) by simpa [models_iff]
+      suffices ∀ x y z : W, x ++ y ++ z = x ++ (y ++ z) by simpa
       intro x y z
       obtain ⟨a, rfl⟩ := hc x
       obtain ⟨b, rfl⟩ := hc y
@@ -281,7 +281,7 @@ lemma models_TCISigma (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ 𝚺 s] : 
       simp only [← append, binaryAppend_assoc]
     | editor =>
       suffices ∀ x y z w : W, x ++ y = z ++ w →
-          ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) by simpa [models_iff]
+          ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) by simpa
       intro x y z w h
       obtain ⟨a, rfl⟩ := hc x
       obtain ⟨b, rfl⟩ := hc y
@@ -291,24 +291,24 @@ lemma models_TCISigma (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ 𝚺 s] : 
       obtain ⟨u, hu⟩ := binaryAppend_editor h
       exact ⟨c u, by simpa only [← append, c.apply_eq_iff_eq] using hu⟩
     | zeroNeEmpty =>
-      suffices (0 : W) ≠ ∅ by simpa [models_iff]
+      suffices (0 : W) ≠ ∅ by simpa
       simp [← zero, ← empty]
     | oneNeEmpty =>
-      suffices (1 : W) ≠ ∅ by simpa [models_iff]
+      suffices (1 : W) ≠ ∅ by simpa
       simp [← one, ← empty]
     | zeroNeOne =>
-      suffices (0 : W) ≠ 1 by simpa [models_iff]
+      suffices (0 : W) ≠ 1 by simpa
       simp only [← zero, ← one, ne_eq, c.apply_eq_iff_eq]
       exact ne_of_lt one_lt_two
     | zeroAtom =>
-      suffices ∀ x y : W, x ++ y = 0 → x = ∅ ∨ y = ∅ by simpa [models_iff]
+      suffices ∀ x y : W, x ++ y = 0 → x = ∅ ∨ y = ∅ by simpa
       intro x y h
       obtain ⟨a, rfl⟩ := hc x
       obtain ⟨b, rfl⟩ := hc y
       simp only [← append, ← zero, ← empty, c.apply_eq_iff_eq] at h ⊢
       exact eq_zero_or_eq_zero_of_binaryAppend_eq_one h
     | oneAtom =>
-      suffices ∀ x y : W, x ++ y = 1 → x = ∅ ∨ y = ∅ by simpa [models_iff]
+      suffices ∀ x y : W, x ++ y = 1 → x = ∅ ∨ y = ∅ by simpa
       intro x y h
       obtain ⟨a, rfl⟩ := hc x
       obtain ⟨b, rfl⟩ := hc y

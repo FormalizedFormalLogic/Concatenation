@@ -171,19 +171,19 @@ instance {V : Type} [ConcatenationEmptyStructure V] [V↓[ℒ⌢ₑ] ⊧* 𝗙] 
   cases hσ
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
   case editor =>
-    simpa [models_iff, Model.forall_iff, Model.exists_iff] using
+    simpa [Model.forall_iff, Model.exists_iff] using
       fun (x : V) (hx : IsHereditarilyTame x) (y : V) (hy : IsHereditarilyTame y) (z : V)
         (hz : IsHereditarilyTame z) (w : V) (_ : IsHereditarilyTame w) (h : x ++ y = z ++ w) ↦
       match F.exists_of_append_eq_append hy.isTame h with
       | ⟨u, .inl h'⟩ => ⟨u, F.isHereditarilyTame_of_isSuffix hz <| by simp [← h'.1], .inl h'⟩
       | ⟨u, .inr h'⟩ => ⟨u, F.isHereditarilyTame_of_isSuffix hx <| by simp [h'.1], .inr h'⟩
   case zeroAtom =>
-    simpa [models_iff, Model.forall_iff] using fun (x : V) (_ : IsHereditarilyTame x) (y : V)
+    simpa [Model.forall_iff] using fun (x : V) (_ : IsHereditarilyTame x) (y : V)
       (_ : IsHereditarilyTame y) (h : x ++ y = 0) ↦ F.eq_empty_of_append_isAtom (by simp [h])
   case oneAtom =>
-    simpa [models_iff, Model.forall_iff] using fun (x : V) (_ : IsHereditarilyTame x) (y : V)
+    simpa [Model.forall_iff] using fun (x : V) (_ : IsHereditarilyTame x) (y : V)
       (_ : IsHereditarilyTame y) (h : x ++ y = 1) ↦ F.eq_empty_of_append_isAtom (by simp [h])
-  all_goals simp [models_iff, Model.forall_iff, F.append_assoc, F.isAtom_ne_empty]
+  all_goals simp [Model.forall_iff, F.append_assoc, F.isAtom_ne_empty]
 
 /--
 $\mathsf{F}$ interprets $\mathsf{TC}$ with the empty string on the hereditarily tame strings.
@@ -358,21 +358,21 @@ instance {V : Type} [ConcatenationEmptyStructure V] [V↓[ℒ⌢ₑ] ⊧* 𝗧�
   cases hσ
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
   case cancelRight =>
-    simpa [models_iff, Model.forall_iff] using fun (x : V) (_ : IsHereditarilyRadical x) (y : V)
+    simpa [Model.forall_iff] using fun (x : V) (_ : IsHereditarilyRadical x) (y : V)
       (_ : IsHereditarilyRadical y) (z : V) (hz : IsHereditarilyRadical z) ↦
       hz.isRadical.right (y := x) (z := y)
   case cancelLeft =>
-    simpa [models_iff, Model.forall_iff] using fun (x : V) (_ : IsHereditarilyRadical x) (y : V)
+    simpa [Model.forall_iff] using fun (x : V) (_ : IsHereditarilyRadical x) (y : V)
       (_ : IsHereditarilyRadical y) (z : V) (hz : IsHereditarilyRadical z) ↦
       hz.isRadical.left (y := x) (z := y)
   case emptyOrConcatLetter =>
-    simpa [models_iff, Model.forall_iff, Model.exists_iff] using
+    simpa [Model.forall_iff, Model.exists_iff] using
       fun (x : V) (hx : IsHereditarilyRadical x) (hx' : x ≠ ∅) ↦
       match hx.isEmptyOrAppendAtom with
       | .inl h => (hx' h).elim
       | .inr ⟨u, .inl h⟩ => ⟨u, TCEmpty.isHereditarilyRadical_left (h ▸ hx), .inl h⟩
       | .inr ⟨u, .inr h⟩ => ⟨u, TCEmpty.isHereditarilyRadical_left (h ▸ hx), .inr h⟩
-  all_goals simp [models_iff, Model.forall_iff, TCEmpty.append_assoc,
+  all_goals simp [Model.forall_iff, TCEmpty.append_assoc,
     TCEmpty.append_zero_ne_append_one]
 
 /--

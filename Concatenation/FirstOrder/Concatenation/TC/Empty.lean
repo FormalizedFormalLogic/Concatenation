@@ -151,7 +151,7 @@ instance [V↓[ℒ⌢ₑ] ⊧* 𝗧𝗖ₑ] : ((nonemptyTranslation 𝗧𝗖ₑ)
   case editor =>
     suffices ∀ x y z w : V, x ++ y = z ++ w → (x = z ∧ y = w) ∨
         ∃ u, u ≠ ∅ ∧ ((x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w)) by
-      simpa [models_iff, Model.forall_iff, Model.exists_iff] using
+      simpa [Model.forall_iff, Model.exists_iff] using
         fun x _ y _ z _ w _ ↦ this x y z w
     intro x y z w h
     obtain ⟨u, hu⟩ := TCEmpty.editor h
@@ -159,12 +159,12 @@ instance [V↓[ℒ⌢ₑ] ⊧* 𝗧𝗖ₑ] : ((nonemptyTranslation 𝗧𝗖ₑ)
     · exact .inl <| by simpa using hu
     · exact .inr ⟨u, hu', hu⟩
   case zeroNeConcat =>
-    simpa [models_iff, Model.forall_iff] using fun (x : V) (hx : x ≠ ∅) (y : V) (hy : y ≠ ∅)
+    simpa [Model.forall_iff] using fun (x : V) (hx : x ≠ ∅) (y : V) (hy : y ≠ ∅)
       (h : 0 = x ++ y) ↦ (TCEmpty.eq_empty_of_append_isAtom <| by simp [← h]).elim hx hy
   case oneNeConcat =>
-    simpa [models_iff, Model.forall_iff] using fun (x : V) (hx : x ≠ ∅) (y : V) (hy : y ≠ ∅)
+    simpa [Model.forall_iff] using fun (x : V) (hx : x ≠ ∅) (y : V) (hy : y ≠ ∅)
       (h : 1 = x ++ y) ↦ (TCEmpty.eq_empty_of_append_isAtom <| by simp [← h]).elim hx hy
-  all_goals simp [models_iff, Model.forall_iff, TCEmpty.append_assoc]
+  all_goals simp [Model.forall_iff, TCEmpty.append_assoc]
 
 /--
 $\mathsf{TC}$ with the empty string interprets $\mathsf{TC}$ on the nonempty strings.
@@ -271,24 +271,24 @@ instance [V↓[ℒ⌢] ⊧* 𝗧𝗖] : (Option V)↓[ℒ⌢ₑ] ⊧* 𝗧𝗖�
   intro σ hσ
   cases hσ
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
-  case emptyConcat => simp [models_iff, Option.empty_eq_none]
-  case concatEmpty => simp [models_iff, Option.empty_eq_none]
+  case emptyConcat => simp [Option.empty_eq_none]
+  case concatEmpty => simp [Option.empty_eq_none]
   case concatAssoc =>
-    suffices ∀ x y z : Option V, x ++ y ++ z = x ++ (y ++ z) by simpa [models_iff]
+    suffices ∀ x y z : Option V, x ++ y ++ z = x ++ (y ++ z) by simpa
     rintro (_ | x) (_ | y) (_ | z) <;> simp [Concatenation.append_assoc]
   case editor =>
     suffices ∀ x y z w : Option V, x ++ y = z ++ w →
-        ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) by simpa [models_iff]
+        ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) by simpa
     exact fun _ _ _ _ ↦ Option.editor fun _ _ _ _ ↦ Concatenation.editor
-  case zeroNeEmpty => simp [models_iff, Option.empty_eq_none, Option.zero_eq_some]
-  case oneNeEmpty => simp [models_iff, Option.empty_eq_none, Option.one_eq_some]
+  case zeroNeEmpty => simp [Option.empty_eq_none, Option.zero_eq_some]
+  case oneNeEmpty => simp [Option.empty_eq_none, Option.one_eq_some]
   case zeroAtom =>
-    suffices ∀ x y : Option V, x ++ y = 0 → x = ∅ ∨ y = ∅ by simpa [models_iff]
+    suffices ∀ x y : Option V, x ++ y = 0 → x = ∅ ∨ y = ∅ by simpa
     rintro (_ | x) (_ | y) h <;> simp_all [Option.empty_eq_none, Option.zero_eq_some]
   case oneAtom =>
-    suffices ∀ x y : Option V, x ++ y = 1 → x = ∅ ∨ y = ∅ by simpa [models_iff]
+    suffices ∀ x y : Option V, x ++ y = 1 → x = ∅ ∨ y = ∅ by simpa
     rintro (_ | x) (_ | y) h <;> simp_all [Option.empty_eq_none, Option.one_eq_some]
-  case zeroNeOne => simp [models_iff, Option.zero_eq_some, Option.one_eq_some]
+  case zeroNeOne => simp [Option.zero_eq_some, Option.one_eq_some]
 
 end option
 

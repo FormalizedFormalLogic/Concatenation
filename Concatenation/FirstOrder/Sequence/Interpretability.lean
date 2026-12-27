@@ -336,17 +336,17 @@ instance : (arithmeticTranslation.Model V)↓[ℒₒᵣ] ⊧* 𝗥₀ := by
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
   case Ω₁ m n =>
     suffices (ORingStructure.numeral m + ORingStructure.numeral n : arithmeticTranslation.Model V) =
-        ORingStructure.numeral (m + n) by simpa [models_iff] using this
+        ORingStructure.numeral (m + n) by simpa using this
     apply Model.ext
     simp [val_add, ← toStructure_append]
   case Ω₂ m n =>
     suffices (ORingStructure.numeral m * ORingStructure.numeral n : arithmeticTranslation.Model V) =
-        ORingStructure.numeral (m * n) by simpa [models_iff] using this
+        ORingStructure.numeral (m * n) by simpa using this
     apply Model.ext
     simpa [val_mul_eq_iff] using mulGraph_tally m n
   case Ω₃ n =>
     suffices ∀ x : arithmeticTranslation.Model V, x < ORingStructure.numeral n ↔
-        ∃ i < n, x = ORingStructure.numeral i by simpa [models_iff] using this
+        ∃ i < n, x = ORingStructure.numeral i by simpa using this
     intro x
     change LtGraph (x : V) _ ↔ _
     simp [ltGraph_tally_iff, ← Model.val_inj_iff]

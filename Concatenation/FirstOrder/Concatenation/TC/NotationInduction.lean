@@ -2,7 +2,6 @@ module
 
 public import Concatenation.FirstOrder.Concatenation.TC.Empty
 public import Concatenation.FirstOrder.Tarski.HierarchicalDefinability.Prenex
-public import Concatenation.ToMathlib.VecCons
 
 /-!
 # Notation induction
@@ -269,11 +268,11 @@ lemma TCISigma.models_of_le {s' : ℕ} [V↓[ℒ⌢ₑ] ⊧* TCISigma s'] (hs : 
   · obtain ⟨ψ, hψ, H⟩ := hφ.exists_eval_iff_of_le hs
     have h : ∀ f : ℕ → V, ψ.Eval ![∅] f →
         (∀ x, ψ.Eval ![x] f → ψ.Eval ![x ++ 0] f ∧ ψ.Eval ![x ++ 1] f) → ∀ x, ψ.Eval ![x] f := by
-      simpa [models_iff, notationInduction, Semiformula.eval_substs] using
+      simpa [notationInduction, Semiformula.eval_substs] using
         Theory.models (T := TCISigma s') V (IsTCISigmaAxiom.notationInduction ψ hψ)
     suffices ∀ f : ℕ → V, φ.Eval ![∅] f →
         (∀ x, φ.Eval ![x] f → φ.Eval ![x ++ 0] f ∧ φ.Eval ![x ++ 1] f) → ∀ x, φ.Eval ![x] f by
-      simpa [models_iff, notationInduction, Semiformula.eval_substs] using this
+      simpa [notationInduction, Semiformula.eval_substs] using this
     intro f h₀ h₁ x
     have H' (y : V) := H V ![y] f
     exact (H' x).mpr <| h f ((H' ∅).mp h₀) (fun y hy ↦ by
@@ -292,7 +291,7 @@ lemma TCISigma.notation_induction [V↓[ℒ⌢ₑ] ⊧* TCISigma s] {P : V → P
   obtain ⟨e, φ, hφ, H⟩ := hP.exists_eval_iff
   have h : ∀ f : ℕ → V, φ.Eval ![∅] f →
       (∀ x, φ.Eval ![x] f → φ.Eval ![x ++ 0] f ∧ φ.Eval ![x ++ 1] f) → ∀ x, φ.Eval ![x] f := by
-    simpa [models_iff, notationInduction, Semiformula.eval_substs] using
+    simpa [notationInduction, Semiformula.eval_substs] using
       Theory.models (T := TCISigma s) V (IsTCISigmaAxiom.notationInduction φ hφ)
   have H' (y : V) : P y ↔ φ.Eval ![y] e := by simpa using H ![y]
   simp only [H'] at empty append ⊢
@@ -581,7 +580,7 @@ lemma exists_prenexDefinable_ball {k : ℕ} {P : (Fin (k + 2) → V) → Prop}
     apply ball_substring _ #1
     apply bexs_substring _ #1
     exact (hD.retraction (0 :> 1 :> fun i ↦ i.succ.succ.succ)).of_iff fun z ↦ by
-      simp [Matrix.fun_vecCons_apply]
+      simp [Matrix.comp_vecCons']
   refine ⟨_, PrenexDefinable.sigma_succ_iff.mpr ⟨_, PrenexDefinable.zero_iff.mpr hM,
     fun u ↦ Iff.rfl⟩, fun u hu ↦ ⟨?_, fun h ↦ ?_⟩⟩
   · rintro ⟨W, hW⟩ x hx
@@ -589,7 +588,7 @@ lemma exists_prenexDefinable_ball {k : ℕ} {P : (Fin (k + 2) → V) → Prop}
     exact (H _).mpr ⟨w, by simpa using hw⟩
   · obtain ⟨W, hW⟩ := collection (θ := fun x w ↦ D (w :> x :> u))
       ((hD.retractiont (#1 :> #0 :> fun i ↦ &(u i))).of_iff fun v ↦ by
-        simp [Matrix.fun_vecCons_apply]) hu fun x hx ↦ (H _).mp (h x hx)
+        simp [Matrix.comp_vecCons']) hu fun x hx ↦ (H _).mp (h x hx)
     exact ⟨W, fun x hx ↦ by simpa using hW x (by simpa using hx)⟩
 
 end TCISigma

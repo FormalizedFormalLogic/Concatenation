@@ -46,32 +46,32 @@ variable {V : Type*} [ConcatenationEmptyStructure V] [V↓[ℒ⌢ₑ] ⊧* 𝗙]
 
 @[simp]
 lemma empty_append (x : V) : ∅ ++ x = x := by
-  have := by simpa [models_iff] using Theory.models V _ IsFAxiom.emptyConcat
+  have := by simpa using Theory.models V _ IsFAxiom.emptyConcat
   exact this x
 
 @[simp]
 lemma append_empty (x : V) : x ++ ∅ = x := by
-  have := by simpa [models_iff] using Theory.models V _ IsFAxiom.concatEmpty
+  have := by simpa using Theory.models V _ IsFAxiom.concatEmpty
   exact this x
 
 protected lemma append_assoc (x y z : V) : x ++ y ++ z = x ++ (y ++ z) := by
-  have := by simpa [models_iff] using Theory.models V _ IsFAxiom.concatAssoc
+  have := by simpa using Theory.models V _ IsFAxiom.concatAssoc
   exact this x y z
 
 protected lemma append_right_cancel (h : x ++ z = y ++ z) : x = y := by
-  have := by simpa [models_iff] using Theory.models V _ IsFAxiom.cancelRight
+  have := by simpa using Theory.models V _ IsFAxiom.cancelRight
   exact this x y z h
 
 protected lemma append_left_cancel (h : z ++ x = z ++ y) : x = y := by
-  have := by simpa [models_iff] using Theory.models V _ IsFAxiom.cancelLeft
+  have := by simpa using Theory.models V _ IsFAxiom.cancelLeft
   exact this x y z h
 
 lemma append_zero_ne_append_one (x y : V) : x ++ 0 ≠ y ++ 1 := by
-  have := by simpa [models_iff] using Theory.models V _ IsFAxiom.concatZeroNeConcatOne
+  have := by simpa using Theory.models V _ IsFAxiom.concatZeroNeConcatOne
   exact this x y
 
 lemma eq_empty_or_exists_eq_append (x : V) : x = ∅ ∨ ∃ u c, IsAtom c ∧ x = u ++ c := by
-  have := by simpa [models_iff] using Theory.models V _ IsFAxiom.emptyOrConcatLetter
+  have := by simpa using Theory.models V _ IsFAxiom.emptyOrConcatLetter
   rcases Classical.em (x = ∅) with h | h
   · exact Or.inl h
   · obtain ⟨u, h | h⟩ := this x h

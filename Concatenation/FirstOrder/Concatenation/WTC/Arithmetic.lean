@@ -435,17 +435,17 @@ instance : (arithmeticTranslation.Model V)↓[ℒₒᵣ] ⊧* 𝗥₀ := by
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
   case Ω₁ m n =>
     suffices (ORingStructure.numeral m + ORingStructure.numeral n : arithmeticTranslation.Model V) =
-        ORingStructure.numeral (m + n) by simpa [models_iff] using this
+        ORingStructure.numeral (m + n) by simpa using this
     apply Model.ext
     simpa [val_add_eq_iff] using addGraph_tallyOf m n
   case Ω₂ m n =>
     suffices (ORingStructure.numeral m * ORingStructure.numeral n : arithmeticTranslation.Model V) =
-        ORingStructure.numeral (m * n) by simpa [models_iff] using this
+        ORingStructure.numeral (m * n) by simpa using this
     apply Model.ext
     simpa [val_mul_eq_iff] using mulGraph_tallyOf m n
   case Ω₃ n =>
     suffices ∀ x : arithmeticTranslation.Model V, x < ORingStructure.numeral n ↔
-        ∃ i < n, x = ORingStructure.numeral i by simpa [models_iff] using this
+        ∃ i < n, x = ORingStructure.numeral i by simpa using this
     intro x
     change IsInitialSegment (x : V) _ ↔ _
     simp [isInitialSegment_tallyOf_iff, ← Model.val_inj_iff]
@@ -529,15 +529,15 @@ lemma models_WTCLetters [Nonempty V] : V↓[ℒ⌢[α]] ⊧* 𝗪𝗧𝗖[α] :=
     have : V↓[ℒ⌢[α]] ⊧* 𝗘𝗤 ℒ⌢[α] := inferInstance
     exact models_theory_iff.mp this _ hφ
   case concatAssoc w =>
-    simpa [models_iff, hc.stringValue_eq]
+    simpa [hc.stringValue_eq]
       using fun x y z : V ↦ hc.append_assoc_of_isSubstring (x := x) (y := y) (z := z) (w := w)
   case editor w =>
-    simpa [models_iff, hc.stringValue_eq]
+    simpa [hc.stringValue_eq]
       using fun x y s t : V ↦ hc.editor_of_isSubstring (x := x) (y := y) (s := s) (t := t) (w := w)
   case concatNeLetter a =>
-    simpa [models_iff] using fun x y : V ↦ hc.append_ne_letter (x := x) (y := y) a
+    simpa using fun x y : V ↦ hc.append_ne_letter (x := x) (y := y) a
   case letterNeLetter a b h =>
-    simpa [models_iff, ← hc.map_letter, hc.injective.eq_iff, FreeSemigroup.of] using h
+    simpa [← hc.map_letter, hc.injective.eq_iff, FreeSemigroup.of] using h
 
 end IsInitialEmbedding
 

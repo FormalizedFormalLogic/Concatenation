@@ -91,30 +91,30 @@ lemma models_WTCEmpty : V↓[ℒ⌢ₑ] ⊧* 𝗪𝗧𝗖ₑ := by
   cases hσ
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
   case emptyUnit u =>
-    suffices ∀ x, IsSubstring x (ofList u) → x ++ ∅ = x ∧ ∅ ++ x = x by simpa [models_iff]
+    suffices ∀ x, IsSubstring x (ofList u) → x ++ ∅ = x ∧ ∅ ++ x = x by simpa
     intro x hx
     obtain ⟨v, rfl⟩ := (hc.ofList_eq u ▸ hx).exists_eq_of_append_eq hc.exists_of_append_eq
     exact ⟨hc.append_empty v, hc.empty_append v⟩
   case concatAssoc u =>
     suffices ∀ x y z : V, IsSubstring (x ++ y ++ z) (ofList u) ∨
-        IsSubstring (x ++ (y ++ z)) (ofList u) → x ++ y ++ z = x ++ (y ++ z) by simpa [models_iff]
+        IsSubstring (x ++ (y ++ z)) (ofList u) → x ++ y ++ z = x ++ (y ++ z) by simpa
     exact fun x y z h ↦ hc.append_assoc_of_isSubstring (hc.ofList_eq u ▸ h)
   case editor u =>
     suffices ∀ x y s t : V, x ++ y = s ++ t → IsSubstring (x ++ y) (ofList u) →
-        ∃ w, (x ++ w = s ∧ y = w ++ t) ∨ (x = s ++ w ∧ w ++ y = t) by simpa [models_iff]
+        ∃ w, (x ++ w = s ∧ y = w ++ t) ∨ (x = s ++ w ∧ w ++ y = t) by simpa
     exact fun x y s t h hu ↦ hc.editor_of_isSubstring h (hc.ofList_eq u ▸ hu)
   case zeroNeEmpty =>
-    simp [models_iff, ← hc.map_nil, ← hc.map_false, hc.injective.eq_iff]
+    simp [← hc.map_nil, ← hc.map_false, hc.injective.eq_iff]
   case zeroAtom =>
-    suffices ∀ x y : V, x ++ y = 0 → x = ∅ ∨ y = ∅ by simpa [models_iff]
+    suffices ∀ x y : V, x ++ y = 0 → x = ∅ ∨ y = ∅ by simpa
     exact fun x y h ↦ hc.eq_empty_of_append_eq_singleton (h.trans hc.map_false.symm)
   case oneNeEmpty =>
-    simp [models_iff, ← hc.map_nil, ← hc.map_true, hc.injective.eq_iff]
+    simp [← hc.map_nil, ← hc.map_true, hc.injective.eq_iff]
   case oneAtom =>
-    suffices ∀ x y : V, x ++ y = 1 → x = ∅ ∨ y = ∅ by simpa [models_iff]
+    suffices ∀ x y : V, x ++ y = 1 → x = ∅ ∨ y = ∅ by simpa
     exact fun x y h ↦ hc.eq_empty_of_append_eq_singleton (h.trans hc.map_true.symm)
   case zeroNeOne =>
-    simp [models_iff, ← hc.map_false, ← hc.map_true, hc.injective.eq_iff]
+    simp [← hc.map_false, ← hc.map_true, hc.injective.eq_iff]
 
 end IsInitialEmptyEmbedding
 
@@ -137,29 +137,29 @@ variable [V↓[ℒ⌢ₑ] ⊧* 𝗪𝗧𝗖ₑ⁻]
 
 lemma append_assoc (u : List Bool) (h : x ++ y ++ z = ofList u ∨ x ++ (y ++ z) = ofList u) :
     x ++ y ++ z = x ++ (y ++ z) := by
-  have := by simpa [models_iff] using Theory.models V _ (IsWTCEmptyMinusUnitAxiom.concatAssoc u)
+  have := by simpa using Theory.models V _ (IsWTCEmptyMinusUnitAxiom.concatAssoc u)
   apply this
   rcases h with h | h <;> simp [h]
 
 lemma editor (u : List Bool) (h : x ++ y = ofList u) (h' : s ++ t = ofList u) :
     ∃ w, (x ++ w = s ∧ y = w ++ t) ∨ (x = s ++ w ∧ w ++ y = t) := by
-  have := by simpa [models_iff] using Theory.models V _ (IsWTCEmptyMinusUnitAxiom.editor u)
+  have := by simpa using Theory.models V _ (IsWTCEmptyMinusUnitAxiom.editor u)
   exact this x y s t (h.trans h'.symm) (by simp [h])
 
 lemma isAtom_ne_empty (hc : IsAtom c) : c ≠ ∅ := by
   rcases hc with rfl | rfl
-  · simpa [models_iff] using Theory.models V _ IsWTCEmptyMinusUnitAxiom.zeroNeEmpty
-  · simpa [models_iff] using Theory.models V _ IsWTCEmptyMinusUnitAxiom.oneNeEmpty
+  · simpa using Theory.models V _ IsWTCEmptyMinusUnitAxiom.zeroNeEmpty
+  · simpa using Theory.models V _ IsWTCEmptyMinusUnitAxiom.oneNeEmpty
 
 lemma eq_empty_of_append_isAtom (hc : IsAtom (x ++ y)) : x = ∅ ∨ y = ∅ := by
   rcases hc with h | h
-  · have := by simpa [models_iff] using Theory.models V _ IsWTCEmptyMinusUnitAxiom.zeroAtom
+  · have := by simpa using Theory.models V _ IsWTCEmptyMinusUnitAxiom.zeroAtom
     exact this x y h
-  · have := by simpa [models_iff] using Theory.models V _ IsWTCEmptyMinusUnitAxiom.oneAtom
+  · have := by simpa using Theory.models V _ IsWTCEmptyMinusUnitAxiom.oneAtom
     exact this x y h
 
 protected lemma zero_ne_one : (0 : V) ≠ 1 := by
-  simpa [models_iff] using Theory.models V _ IsWTCEmptyMinusUnitAxiom.zeroNeOne
+  simpa using Theory.models V _ IsWTCEmptyMinusUnitAxiom.zeroNeOne
 
 lemma eq_empty_of_append_eq_left (hc : IsAtom c) (h : c ++ x = c) : x = ∅ :=
   (eq_empty_of_append_isAtom (h.symm ▸ hc)).resolve_left (isAtom_ne_empty hc)
@@ -429,7 +429,7 @@ instance [V↓[ℒ⌢ₑ] ⊧* 𝗪𝗧𝗖ₑ] : ((nonemptyTranslation 𝗪𝗧
     suffices ∀ x y z : (nonemptyTranslation 𝗪𝗧𝗖ₑ).Model V,
         IsSubstring (x ++ y ++ z) (ofFreeSemigroup u) ∨
           IsSubstring (x ++ (y ++ z)) (ofFreeSemigroup u) → x ++ y ++ z = x ++ (y ++ z) by
-      simpa [models_iff]
+      simpa
     exact fun x y z h ↦ Model.ext <| hc.append_assoc_of_isSubstring <|
       h.imp nonemptyTranslation.isSubstring_ofList_of_isSubstring
         nonemptyTranslation.isSubstring_ofList_of_isSubstring
@@ -437,7 +437,7 @@ instance [V↓[ℒ⌢ₑ] ⊧* 𝗪𝗧𝗖ₑ] : ((nonemptyTranslation 𝗪𝗧
     suffices ∀ x y s t : (nonemptyTranslation 𝗪𝗧𝗖ₑ).Model V, x ++ y = s ++ t →
         IsSubstring (x ++ y) (ofFreeSemigroup u) → (x = s ∧ y = t) ∨
           ∃ w, (x ++ w = s ∧ y = w ++ t) ∨ (x = s ++ w ∧ w ++ y = t) by
-      simpa [models_iff]
+      simpa
     intro x y s t h hu
     have h : (x : V) ++ (y : V) = (s : V) ++ (t : V) := congrArg Model.val h
     have hu : IsSubstring ((x : V) ++ (y : V)) (ofList u.toList) :=
@@ -454,12 +454,12 @@ instance [V↓[ℒ⌢ₑ] ⊧* 𝗪𝗧𝗖ₑ] : ((nonemptyTranslation 𝗪𝗧
       use ⟨w, by simpa using hw'⟩
       exact hw.imp (And.imp Model.ext Model.ext) (And.imp Model.ext Model.ext)
   case concatNeZero =>
-    simpa [models_iff, Model.forall_iff] using fun (x : V) (hx : x ≠ ∅) (y : V) (hy : y ≠ ∅)
+    simpa [Model.forall_iff] using fun (x : V) (hx : x ≠ ∅) (y : V) (hy : y ≠ ∅)
       (h : x ++ y = 0) ↦ (eq_empty_of_append_isAtom <| by simp [h]).elim hx hy
   case concatNeOne =>
-    simpa [models_iff, Model.forall_iff] using fun (x : V) (hx : x ≠ ∅) (y : V) (hy : y ≠ ∅)
+    simpa [Model.forall_iff] using fun (x : V) (hx : x ≠ ∅) (y : V) (hy : y ≠ ∅)
       (h : x ++ y = 1) ↦ (eq_empty_of_append_isAtom <| by simp [h]).elim hx hy
-  case zeroNeOne => simp [models_iff, WTCEmptyMinusUnit.zero_ne_one]
+  case zeroNeOne => simp [WTCEmptyMinusUnit.zero_ne_one]
 
 end WTCEmpty
 

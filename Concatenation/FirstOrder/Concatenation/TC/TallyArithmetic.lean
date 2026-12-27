@@ -1,7 +1,6 @@
 module
 
 public import Concatenation.FirstOrder.Concatenation.TC.TallyMultiplication
-public import Concatenation.ToMathlib.VecCons
 public import Foundation.FirstOrder.Arithmetic.Schemata
 
 /-!
@@ -108,7 +107,7 @@ lemma exists_termGraph (t : Semiterm ℒₒᵣ ξ k) (f : ξ → TallyNumber V) 
           PrenexDefinable.and_Sigma1 (hG₁.retraction (1 :> fun i ↦ i.succ.succ.succ)) <|
             (hG₂.retraction (0 :> fun i ↦ i.succ.succ.succ)).and_delta0 <|
               definable_eq_term #2 ‘#1 ⌢ #0’).of_iff fun w ↦ ?_
-        simp [Matrix.fun_vecCons_apply]
+        simp [Matrix.comp_vecCons']
       · simp [H₁, H₂]
         rfl
     | mul =>
@@ -120,7 +119,7 @@ lemma exists_termGraph (t : Semiterm ℒₒᵣ ξ k) (f : ξ → TallyNumber V) 
           PrenexDefinable.and_Sigma1 (hG₁.retraction (1 :> fun i ↦ i.succ.succ.succ)) <|
             PrenexDefinable.and_Sigma1 (hG₂.retraction (0 :> fun i ↦ i.succ.succ.succ)) <|
               prenexDefinable_isTallyMul.retraction ![1, 0, 2]).of_iff fun w ↦ ?_
-        simp [Matrix.fun_vecCons_apply]
+        simp [Matrix.comp_vecCons']
       · simp only [Matrix.cons_val_zero, Matrix.cons_val_succ, H₁, H₂]
         change _ ↔ y = ((ts 0).val v f * (ts 1).val v f).val
         constructor
@@ -140,7 +139,7 @@ private lemma exists_prenexDefinable_terms (t₁ t₂ : Semiterm ℒₒᵣ ξ k)
   · exact (PrenexDefinable.exs_Sigma1 <| PrenexDefinable.exs_Sigma1 <|
       PrenexDefinable.and_Sigma1 (hG₁.retraction (1 :> fun i ↦ i.succ.succ)) <|
         PrenexDefinable.and_Sigma1 (hG₂.retraction (0 :> fun i ↦ i.succ.succ)) <|
-          hR.retraction ![1, 0]).of_iff fun w ↦ by simp [Matrix.fun_vecCons_apply]
+          hR.retraction ![1, 0]).of_iff fun w ↦ by simp [Matrix.comp_vecCons']
   · simp [H₁, H₂]
 
 /--
@@ -195,7 +194,7 @@ lemma exists_prenexDefinable_of_closure {φ : Semiformula ℒₒᵣ ξ k} (hφ :
     obtain ⟨C, hC, HC⟩ := TCISigma.exists_prenexDefinable_ball (k := k)
       (P := fun u ↦ Q (u 0 :> fun i ↦ u i.succ.succ) ∨ u 0 = u 1)
       ((hQ.retraction (0 :> fun i ↦ i.succ.succ)).or_delta0 (definable_eq_term #0 #1) |>.of_iff
-        fun u ↦ by simp [Matrix.fun_vecCons_apply])
+        fun u ↦ by simp [Matrix.comp_vecCons'])
     refine ⟨fun w ↦ ∃ b, G (b :> w) ∧ C (b :> w),
       PrenexDefinable.exs_Sigma1 (PrenexDefinable.and_Sigma1 hG hC), fun v ↦ ?_⟩
     have HC' := HC ((t.val v f).val :> fun i ↦ (v i).val) (t.val v f).property
@@ -207,7 +206,7 @@ lemma exists_prenexDefinable_of_closure {φ : Semiformula ℒₒᵣ ξ k} (hφ :
       have hx' := (TCISigma.isSubstring_and_ne_iff (t.val v f).property).mpr ⟨x.property, hx⟩
       rcases HC'.mp hc x.val hx'.1 with h | h
       · exact (HQ (x :> v)).mp <|
-          cast (congrArg Q (Matrix.fun_vecCons_apply Subtype.val x v).symm) h
+          cast (congrArg Q (Matrix.comp_vecCons' Subtype.val x v).symm) h
       · exact absurd h hx'.2
     · intro h
       refine ⟨_, (HG v _).mpr rfl, HC'.mpr fun y hy ↦ ?_⟩
@@ -215,7 +214,7 @@ lemma exists_prenexDefinable_of_closure {φ : Semiformula ℒₒᵣ ξ k} (hφ :
       · exact .inr hyb
       · obtain ⟨ty, hlt⟩ := (TCISigma.isSubstring_and_ne_iff (t.val v f).property).mp ⟨hy, hyb⟩
         have := (HQ ((⟨y, ty⟩ : TallyNumber V) :> v)).mpr (h ⟨y, ty⟩ hlt)
-        exact .inl <| cast (congrArg Q (Matrix.fun_vecCons_apply Subtype.val _ v)) this
+        exact .inl <| cast (congrArg Q (Matrix.comp_vecCons' Subtype.val _ v)) this
   | @bexs k R φ t hR ht _ ih =>
     obtain rfl : R = Semiformula.Operator.LT.lt := Set.mem_singleton_iff.mp hR
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp ht
@@ -229,18 +228,18 @@ lemma exists_prenexDefinable_of_closure {φ : Semiformula ℒₒᵣ ξ k} (hφ :
       (PrenexDefinable.exs_Sigma1 <| PrenexDefinable.and_Sigma1 hG <|
         PrenexDefinable.exs_Sigma1 <| (hQ.retraction (0 :> fun i ↦ i.succ.succ)).and_delta0 <|
           (definable_isSubstring_term #0 #1).and (definable_eq_term #0 #1).not_zero).of_iff
-        fun w ↦ by simp [Matrix.fun_vecCons_apply], fun v ↦ ?_⟩
+        fun w ↦ by simp [Matrix.comp_vecCons'], fun v ↦ ?_⟩
     rw [key]
     constructor
     · rintro ⟨b, hb, x, hx, hxb, hne⟩
       obtain rfl := (HG v b).mp hb
       obtain ⟨tx, hlt⟩ := (TCISigma.isSubstring_and_ne_iff (t.val v f).property).mp ⟨hxb, hne⟩
       refine ⟨⟨x, tx⟩, hlt, (HQ (⟨x, tx⟩ :> v)).mp ?_⟩
-      exact cast (congrArg Q (Matrix.fun_vecCons_apply Subtype.val _ v).symm) hx
+      exact cast (congrArg Q (Matrix.comp_vecCons' Subtype.val _ v).symm) hx
     · rintro ⟨x, hx, h⟩
       have hx' := (TCISigma.isSubstring_and_ne_iff (t.val v f).property).mpr ⟨x.property, hx⟩
       exact ⟨_, (HG v _).mpr rfl, x.val,
-        cast (congrArg Q (Matrix.fun_vecCons_apply Subtype.val x v)) ((HQ (x :> v)).mpr h),
+        cast (congrArg Q (Matrix.comp_vecCons' Subtype.val x v)) ((HQ (x :> v)).mpr h),
         hx'.1, hx'.2⟩
 
 /--
@@ -257,7 +256,7 @@ lemma exists_prenexDefinable_of_prenex (Γ : Polarity) (s : ℕ)
     isTally_one_definable.retraction ![0]
   have hcons (x : TallyNumber V) (v : Fin k → TallyNumber V) :
       (fun i ↦ ((x :> v) i).val) = x.val :> fun i ↦ (v i).val :=
-    Matrix.fun_vecCons_apply Subtype.val x v
+    Matrix.comp_vecCons' Subtype.val x v
   induction s generalizing k Γ with
   | zero =>
     rcases Γ
@@ -288,7 +287,7 @@ lemma exists_prenexDefinable_of_prenex (Γ : Polarity) (s : ℕ)
   | succ s ih =>
     rcases Γ
     · obtain ⟨Q, hQ, HQ⟩ := ih 𝚷 φ.sigmaInv (isTally_one_definable.retraction ![0])
-        fun x v ↦ Matrix.fun_vecCons_apply _ x v
+        fun x v ↦ Matrix.comp_vecCons' _ x v
       refine ⟨fun w ↦ ∃ x, Q (x :> w) ∧ IsTally 1 x, PrenexDefinable.exs (hQ.and_delta0 hT),
         fun v ↦ ?_⟩
       rw [φ.models_sigmaInv, TallyNumber.exists_iff]
@@ -296,7 +295,7 @@ lemma exists_prenexDefinable_of_prenex (Γ : Polarity) (s : ℕ)
       · exact (HQ (⟨x, hx⟩ :> v)).mp (cast (congrArg Q (hcons ⟨x, hx⟩ v).symm) h)
       · exact cast (congrArg Q (hcons ⟨x, hx⟩ v)) ((HQ (⟨x, hx⟩ :> v)).mpr h)
     · obtain ⟨Q, hQ, HQ⟩ := ih 𝚺 φ.piInv (isTally_one_definable.retraction ![0])
-        fun x v ↦ Matrix.fun_vecCons_apply _ x v
+        fun x v ↦ Matrix.comp_vecCons' _ x v
       refine ⟨fun w ↦ ∀ x, Q (x :> w) ∨ ¬IsTally 1 x,
         PrenexDefinable.all (hQ.or_delta0 hT.not_zero), fun v ↦ ?_⟩
       rw [φ.models_piInv, TallyNumber.forall_iff]
@@ -332,7 +331,7 @@ lemma TallyNumber.models_inductionScheme (n : ℕ) [V↓[ℒ⌢ₑ] ⊧* TCISigm
   generalize ψ.val = φ at key
   suffices ∀ f : ℕ → TallyNumber V, φ.Eval ![0] f →
       (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) → ∀ x, φ.Eval ![x] f by
-    simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
+    simpa [Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
       Matrix.constant_eq_singleton] using this
   intro f h₀ hs x
   obtain ⟨Q, hQ, H⟩ := key f
@@ -482,34 +481,34 @@ instance TallyNumber.models_PeanoMinus : (TallyNumber V)↓[ℒₒᵣ] ⊧* 𝗣
   intro σ hσ
   cases hσ
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
-  case addZero => simpa [models_iff] using TallyNumber.add_zero (V := V)
-  case addAssoc => simpa [models_iff] using TallyNumber.add_assoc (V := V)
-  case addComm => simpa [models_iff] using TallyNumber.add_comm (V := V)
+  case addZero => simpa using TallyNumber.add_zero (V := V)
+  case addAssoc => simpa using TallyNumber.add_assoc (V := V)
+  case addComm => simpa using TallyNumber.add_comm (V := V)
   case addEqOfLt =>
-    simpa [models_iff, Semiformula.eval_bexsLTSucc] using
+    simpa [Semiformula.eval_bexsLTSucc] using
       fun a b ↦ TallyNumber.exists_add_eq_of_lt (V := V) (a := a) (b := b)
   case zeroLe =>
-    simpa [models_iff, Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.val,
+    simpa [Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.val,
       Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.LT.sentence_eq] using
       TallyNumber.zero_le (V := V)
-  case zeroLtOne => simpa [models_iff] using TallyNumber.zero_lt_one (V := V)
+  case zeroLtOne => simpa using TallyNumber.zero_lt_one (V := V)
   case oneLeOfZeroLt =>
-    simpa [models_iff, Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.val,
+    simpa [Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.val,
       Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.LT.sentence_eq] using
       fun a ↦ TallyNumber.one_le_of_zero_lt (V := V) (a := a)
   case addLtAdd =>
-    simpa [models_iff] using fun a b c h ↦ TallyNumber.add_lt_add (V := V) (a := a) (b := b) h c
-  case mulZero => simpa [models_iff] using TallyNumber.mul_zero (V := V)
-  case mulOne => simpa [models_iff] using TallyNumber.mul_one (V := V)
-  case mulAssoc => simpa [models_iff] using TallyNumber.mul_assoc (V := V)
-  case mulComm => simpa [models_iff] using TallyNumber.mul_comm (V := V)
+    simpa using fun a b c h ↦ TallyNumber.add_lt_add (V := V) (a := a) (b := b) h c
+  case mulZero => simpa using TallyNumber.mul_zero (V := V)
+  case mulOne => simpa using TallyNumber.mul_one (V := V)
+  case mulAssoc => simpa using TallyNumber.mul_assoc (V := V)
+  case mulComm => simpa using TallyNumber.mul_comm (V := V)
   case mulLtMul =>
-    simpa [models_iff] using fun a b c ↦ TallyNumber.mul_lt_mul (V := V) (a := a) (b := b) (c := c)
-  case distr => simpa [models_iff] using TallyNumber.mul_add (V := V)
-  case ltIrrefl => simpa [models_iff] using TallyNumber.lt_irrefl (V := V)
+    simpa using fun a b c ↦ TallyNumber.mul_lt_mul (V := V) (a := a) (b := b) (c := c)
+  case distr => simpa using TallyNumber.mul_add (V := V)
+  case ltIrrefl => simpa using TallyNumber.lt_irrefl (V := V)
   case ltTrans =>
-    simpa [models_iff] using fun a b c ↦ TallyNumber.lt_trans (V := V) (a := a) (b := b) (c := c)
-  case ltTri => simpa [models_iff] using TallyNumber.lt_tri (V := V)
+    simpa using fun a b c ↦ TallyNumber.lt_trans (V := V) (a := a) (b := b) (c := c)
+  case ltTri => simpa using TallyNumber.lt_tri (V := V)
 
 /--
 The tallies of a model of $\Sigma_{n+1}\text{-}\mathsf{TCI}$ form a model of

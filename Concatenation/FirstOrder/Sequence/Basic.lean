@@ -432,10 +432,10 @@ lemma IsInitialEmbedding.models_WSeq {c : FiniteSequence → V} (hc : IsInitialE
   case equal hφ =>
     have : V↓[ℒ⊢] ⊧* 𝗘𝗤 ℒ⊢ := inferInstance
     exact models_theory_iff.mp this _ hφ
-  case ne s t h => simpa [models_iff, hv, hc.injective.eq_iff] using h
-  case concat s t => simp [models_iff, hv, hc.map_append]
+  case ne s t h => simpa [hv, hc.injective.eq_iff] using h
+  case concat s t => simp [hv, hc.map_append]
   case pref s =>
-    simpa [models_iff, hv] using fun x h ↦ hc.exists_of_isPrefix (x := x) (s := s) h
+    simpa [hv] using fun x h ↦ hc.exists_of_isPrefix (x := x) (s := s) h
 
 /--
 The sequences are a model of $\mathsf{WSeq}$.
@@ -459,13 +459,13 @@ lemma toStructure_inj : (s.toStructure : V) = t.toStructure ↔ s = t := by
   constructor
   · contrapose
     intro h
-    simpa [models_iff] using Theory.models V _ (IsWSeqAxiom.ne s t h)
+    simpa using Theory.models V _ (IsWSeqAxiom.ne s t h)
   · rintro rfl
     rfl
 
 lemma toStructure_append (s t : FiniteSequence) :
     ((s ++ t).toStructure : V) = s.toStructure ++ t.toStructure := by
-  have := by simpa [models_iff] using Theory.models V _ (IsWSeqAxiom.concat s t)
+  have := by simpa using Theory.models V _ (IsWSeqAxiom.concat s t)
   exact this.symm
 
 /--
@@ -475,7 +475,7 @@ The initial segments of a standard sequence are its standard initial segments.
 lemma isPrefix_toStructure_iff :
     IsPrefix x s.toStructure ↔ ∃ u, IsPrefix u s ∧ x = u.toStructure := by
   constructor
-  · have := by simpa [models_iff] using Theory.models V _ (IsWSeqAxiom.pref s)
+  · have := by simpa using Theory.models V _ (IsWSeqAxiom.pref s)
     exact this x
   · rintro ⟨u, ⟨v, rfl⟩, rfl⟩
     use v.toStructure

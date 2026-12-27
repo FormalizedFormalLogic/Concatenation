@@ -56,7 +56,7 @@ lemma decidable_theory_of_complete (V : Type*) [Nonempty V] [Tarski.Structure L 
       intro hn
       have h₁ := consequence_iff'.mp (Theory.Proof.sound hσ) V
       have h₂ := consequence_iff'.mp (Theory.Proof.sound hn) V
-      simp_all [models_iff]
+      simp_all
 
 end Theory
 

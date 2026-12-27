@@ -502,14 +502,14 @@ instance : (arithmeticTranslation.Model V)↓[ℒₒᵣ] ⊧* 𝗤 := by
   intro σ hσ
   cases hσ
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
-  case succNeZero => simpa [models_iff] using add_one_ne_zero (V := V)
-  case succInj => simpa [models_iff] using fun a b ↦ add_one_inj (V := V) (a := a) (b := b)
-  case zeroOrSucc => simpa [models_iff] using eq_zero_or_exists_eq_add_one (V := V)
-  case addZero => simpa [models_iff] using arithmeticTranslation.add_zero (V := V)
-  case addSucc => simpa [models_iff] using add_add_one (V := V)
-  case mulZero => simpa [models_iff] using arithmeticTranslation.mul_zero (V := V)
-  case mulSucc => simpa [models_iff] using mul_add_one (V := V)
-  case ltDef => simpa [models_iff] using fun a b ↦ lt_iff (V := V) (a := a) (b := b)
+  case succNeZero => simpa using add_one_ne_zero (V := V)
+  case succInj => simpa using fun a b ↦ add_one_inj (V := V) (a := a) (b := b)
+  case zeroOrSucc => simpa using eq_zero_or_exists_eq_add_one (V := V)
+  case addZero => simpa using arithmeticTranslation.add_zero (V := V)
+  case addSucc => simpa using add_add_one (V := V)
+  case mulZero => simpa using arithmeticTranslation.mul_zero (V := V)
+  case mulSucc => simpa using mul_add_one (V := V)
+  case ltDef => simpa using fun a b ↦ lt_iff (V := V) (a := a) (b := b)
 
 end arithmeticTranslation
 
@@ -654,7 +654,7 @@ lemma eval_transportedRepresentation (hγ : ∀ n, 𝗥₀ ⊢ “∀ y, !γ ↑
     let b : arithmeticTranslation.Model V := ⟨y, arithmeticTranslation.dom_iff.mpr hy⟩
     have h : ∀ c : arithmeticTranslation.Model V, (arithmeticTranslation.Model V) ⊧/![a, c] γ ↔
         c = (Semiterm.Operator.numeral ℒₒᵣ (f n)).val ![] := by
-      simpa [models_iff] using
+      simpa using
         models_of_provable (M := arithmeticTranslation.Model V) inferInstance (hγ n)
     replace h := h b
     rw [← Model.evalb_doubleton_translate_iff, ← Model.val_inj_iff] at h
@@ -673,7 +673,7 @@ lemma transportedRepresentation_spec (hγ : ∀ n, 𝗥₀ ⊢ “∀ y, !γ ↑
     𝗧𝗖⁺ ⊢ “∀ y, !(transportedRepresentation γ) !!(Rew.bShift (numeralTerm n)) y ↔
         y = !!(Rew.bShift (numeralTerm (f n)))” :=
   complete.{0} _ _ fun V _ _ ↦ by
-    simpa [models_iff] using eval_transportedRepresentation hγ n
+    simpa using eval_transportedRepresentation hγ n
 
 end TCPlus
 
@@ -706,7 +706,7 @@ lemma eval_thinRepresentation
     let b : thinTranslation.Model V := ⟨y, thinTranslation.dom_iff.mpr hy⟩
     have h : ∀ c : thinTranslation.Model V, (thinTranslation.Model V) ⊧/![a, c] γ ↔
         c = (numeralTerm (f n)).val ![] Empty.elim := by
-      simpa [models_iff] using
+      simpa using
         models_of_provable (M := thinTranslation.Model V) inferInstance (hγ n)
     replace h := h b
     rw [← Model.evalb_doubleton_translate_iff, ← Model.val_inj_iff] at h
@@ -726,7 +726,7 @@ lemma thinRepresentation_spec
     𝗧𝗖 ⊢ “∀ y, !(thinRepresentation γ) !!(Rew.bShift (numeralTerm n)) y ↔
       y = !!(Rew.bShift (numeralTerm (f n)))” :=
   complete.{0} _ _ fun V _ _ ↦ by
-    simpa [models_iff] using eval_thinRepresentation hγ n
+    simpa using eval_thinRepresentation hγ n
 
 end thin
 

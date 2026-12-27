@@ -41,7 +41,7 @@ instance {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
   | notationInduction φ =>
     obtain ⟨s, hφ⟩ := Bounding.Hierarchy.exists_level (substringBounding ℒ⌢ₑ) φ
     have : Nonempty ((binaryTranslation 𝗣𝗔).Model V) := ⟨∅⟩
-    simpa [models_iff, Semiformula.eval_univCl] using fun ε ↦
+    simpa [Semiformula.eval_univCl] using fun ε ↦
       eval_notationInduction (binaryTranslation.equiv 𝗣𝗔 V) rfl rfl rfl append s (hφ 𝚺) ε
 
 /--
@@ -74,7 +74,7 @@ def tallyInterpretationPA : 𝗧𝗖𝗜 ⊳! 𝗣𝗔 where
       exact Tarski.Structure.ElementaryEquiv.ofEquiv _
     have : ((tallyTranslation 0).Model V)↓[ℒₒᵣ] ⊧* 𝗣𝗔 :=
       (Tarski.Structure.ElementaryEquiv.modelsTheory (M₁ := TallyNumber V)).mp inferInstance
-    simpa using DirectTranslation.models_translate_of_mem (π := tallyTranslation 0) hφ
+    simpa using DirectTranslation.models_translate_of_mem (M := V) (π := tallyTranslation 0) hφ
 
 instance : 𝗧𝗖𝗜 ⊳ 𝗣𝗔 := ⟨tallyInterpretationPA⟩
 

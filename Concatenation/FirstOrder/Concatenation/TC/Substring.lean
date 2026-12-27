@@ -220,7 +220,7 @@ instance isThin_definable : ℒ⌢-predicate[V] IsThin := isThin_defined.to_defi
 
 lemma TCPlus.isBounded [V↓[ℒ⌢] ⊧* 𝗧𝗖⁺] (x : V) : IsBounded x := by
   have := by
-    simpa [models_iff, allIsBounded] using Theory.models V _ (Set.mem_insert allIsBounded 𝗧𝗖)
+    simpa [allIsBounded] using Theory.models V _ (Set.mem_insert allIsBounded 𝗧𝗖)
   exact this x
 
 instance [V↓[ℒ⌢] ⊧* 𝗧𝗖⁺] : V↓[ℒ⌢] ⊧* 𝗧𝗖 :=
@@ -272,7 +272,7 @@ instance : (FreeSemigroup Bool)↓[ℒ⌢] ⊧* 𝗧𝗖⁺ := by
     | ih1 b => exact (isAtom_of b).isBounded
     | ih2 b x hb hx => exact hb.append hx
   have hT : (FreeSemigroup Bool)↓[ℒ⌢] ⊧* 𝗧𝗖 := inferInstance
-  simpa [models_iff, allIsBounded] using ⟨h, fun φ hφ ↦ models_theory_iff.mp hT φ hφ⟩
+  simpa [allIsBounded] using ⟨h, fun φ hφ ↦ models_theory_iff.mp hT φ hφ⟩
 
 /--
 The translation of $\mathsf{TC}$ into itself relativized to the thin strings.
@@ -370,19 +370,19 @@ instance : (thinTranslation.Model V)↓[ℒ⌢] ⊧* 𝗧𝗖⁺ := by
   constructor
   intro σ hσ
   rcases hσ with rfl | hσ
-  · simpa [models_iff, allIsBounded, Model.forall_iff, Model.exists_iff, IsBounded] using
+  · simpa [allIsBounded, Model.forall_iff, Model.exists_iff, IsBounded] using
       fun (x : V) (hx : IsThin x) ↦ hx.isBounded.imp id fun ⟨⟨c, z, hc, h⟩, ⟨c', z', hc', h'⟩⟩ ↦
         ⟨⟨c, hc, hc.isThin, z, hx.of_isSubstring <| by simp [h], h⟩,
           ⟨c', hc', hc'.isThin, z', hx.of_isSubstring <| by simp [h'], h'⟩⟩
   · cases hσ
     case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
     case editor =>
-      simpa [models_iff, Model.forall_iff, Model.exists_iff] using
+      simpa [Model.forall_iff, Model.exists_iff] using
         fun (x : V) (hx : IsThin x) (y : V) (_ : IsThin y) (z : V) (hz : IsThin z) (w : V)
           (_ : IsThin w) (h : x ++ y = z ++ w) ↦ (editor h).imp id fun ⟨u, hu⟩ ↦
             ⟨u, hu.elim (fun h ↦ hz.of_isSubstring <| by simp [← h.1])
               fun h ↦ hx.of_isSubstring <| by simp [h.1], hu⟩
-    all_goals simp [models_iff, Model.forall_iff, Concatenation.append_assoc]
+    all_goals simp [Model.forall_iff, Concatenation.append_assoc]
 
 end model
 

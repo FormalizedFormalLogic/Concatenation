@@ -394,7 +394,7 @@ instance notFactorAt_definable (k : ℕ) : ℒ⌢-relation[V] (fun x y ↦ ¬IsF
 def acyclic (k : ℕ) : Sentence ℒ⌢ := ∀¹ ∀¹ (“x y. x ≠ y” ⋎ notFactorAt (k + 1))
 
 lemma models_acyclic_iff (k : ℕ) : V↓[ℒ⌢] ⊧ acyclic k ↔ ∀ x : V, ¬IsFactorAt (k + 1) x x := by
-  simp [models_iff, acyclic]
+  simp [acyclic]
   grind
 
 private lemma primrec_acyclic : Primrec acyclic :=
@@ -468,37 +468,37 @@ instance : (Pairing N)↓[ℒ⌢] ⊧* PairingTheory N := models_theory_iff.mpr 
       have : (Pairing N)↓[ℒ⌢] ⊧* 𝗘𝗤 ℒ⌢ := inferInstance
       exact models_theory_iff.mp this _ h
     | stringNe hu hv h =>
-      simpa [models_iff, Pairing.ofFreeSemigroup_eq hu, Pairing.ofFreeSemigroup_eq hv] using
+      simpa [Pairing.ofFreeSemigroup_eq hu, Pairing.ofFreeSemigroup_eq hv] using
         fun e ↦ h (Pairing.string_injective e)
     | stringAppend hu hv hw h =>
       subst h
-      simpa [models_iff, Pairing.ofFreeSemigroup_eq hu, Pairing.ofFreeSemigroup_eq hv,
+      simpa [Pairing.ofFreeSemigroup_eq hu, Pairing.ofFreeSemigroup_eq hv,
         Pairing.ofFreeSemigroup_eq hw] using Pairing.string_append_string hu hv hw
     | stringAppendNe hu hv hw h =>
       suffices Pairing.string _ hu ++ Pairing.string _ hv ≠ Pairing.string _ hw by
-        simpa [models_iff, Pairing.ofFreeSemigroup_eq hu, Pairing.ofFreeSemigroup_eq hv,
+        simpa [Pairing.ofFreeSemigroup_eq hu, Pairing.ofFreeSemigroup_eq hv,
           Pairing.ofFreeSemigroup_eq hw] using this
       intro e
       obtain ⟨x, y, _, _, hx, hy, hxy⟩ := Pairing.exists_of_append_eq hw e
       exact h (by rw [Pairing.string_injective hx, Pairing.string_injective hy, hxy])
     | shortOfAppend =>
       suffices ∀ a b : Pairing N, IsShort N (a ++ b) → IsShort N a ∧ IsShort N b by
-        simpa [models_iff] using this
+        simpa using this
       intro a b h
       obtain ⟨u, hu, h⟩ := (hsh _).mp h
       obtain ⟨x, y, hx, hy, rfl, rfl, -⟩ := Pairing.exists_of_append_eq hu h
       exact ⟨(hsh _).mpr ⟨x, hx, rfl⟩, (hsh _).mpr ⟨y, hy, rfl⟩⟩
     | appendInjective =>
       suffices ∀ a b c d : Pairing N, ¬IsShort N (a ++ b) → a ++ b = c ++ d → a = c ∧ b = d by
-        simpa [models_iff] using this
+        simpa using this
       intro a b c d h
       exact Pairing.append_injective fun x hx e ↦ h ((hsh _).mpr ⟨x, hx, e⟩)
     | existsAppend =>
-      suffices ∀ a : Pairing N, IsShort N a ∨ ∃ b c, a = b ++ c by simpa [models_iff] using this
+      suffices ∀ a : Pairing N, IsShort N a ∨ ∃ b c, a = b ++ c by simpa using this
       intro a
       exact (Pairing.exists_string_or_append a).imp_left (hsh a).mpr
     | existsNotShort =>
-      suffices ∃ a : Pairing N, ¬IsShort N a by simpa [models_iff] using this
+      suffices ∃ a : Pairing N, ¬IsShort N a by simpa using this
       obtain ⟨a, ha⟩ := Pairing.exists_ne_string (N := N)
       exact ⟨a, fun h ↦ let ⟨x, hx, e⟩ := (hsh a).mp h; ha x hx e⟩
   · apply (models_acyclic_iff k).mpr
@@ -528,26 +528,26 @@ noncomputable def atomicPairing (N : ℕ) (V : Type*) [ConcatenationStructure V]
     atom_injective u v h := by
       by_contra hne
       have : (ofFreeSemigroup u.val : V) ≠ ofFreeSemigroup v.val := by
-        simpa [models_iff] using ax (.stringNe u.property v.property fun e ↦ hne (Subtype.ext e))
+        simpa using ax (.stringNe u.property v.property fun e ↦ hne (Subtype.ext e))
       exact this h
     atom_append_atom u v w := by
       by_cases h : u.val * v.val = w.val
-      · simpa [models_iff, h] using ax (.stringAppend u.property v.property w.property h)
-      · simpa [models_iff, h] using ax (.stringAppendNe u.property v.property w.property h)
+      · simpa [h] using ax (.stringAppend u.property v.property w.property h)
+      · simpa [h] using ax (.stringAppendNe u.property v.property w.property h)
     exists_atom_of_append {x y s} h := by
       have : ∀ x y : V, IsShort N (x ++ y) → IsShort N x ∧ IsShort N y := by
-        simpa [models_iff] using ax .shortOfAppend
+        simpa using ax .shortOfAppend
       exact this x y ⟨s, h⟩
     append_injective {x y x' y'} h h' := by
       have : ∀ x y z w : V, ¬IsShort N (x ++ y) → x ++ y = z ++ w → x = z ∧ y = w := by
-        simpa [models_iff] using ax .appendInjective
+        simpa using ax .appendInjective
       exact this x y x' y' (fun ⟨s, hs⟩ ↦ h s hs) h'
     exists_append {x} h := by
       have : ∀ x : V, IsShort N x ∨ ∃ y z, x = y ++ z := by
-        simpa [models_iff] using ax .existsAppend
+        simpa using ax .existsAppend
       exact (this x).resolve_left fun ⟨s, hs⟩ ↦ h s hs
     exists_ne_atom := by
-      obtain ⟨x, hx⟩ : ∃ x : V, ¬IsShort N x := by simpa [models_iff] using ax .existsNotShort
+      obtain ⟨x, hx⟩ : ∃ x : V, ¬IsShort N x := by simpa using ax .existsNotShort
       exact ⟨x, fun s hs ↦ hx ⟨s, hs⟩⟩
     acyclic x h := by
       obtain ⟨k, hk⟩ := exists_isFactorAt_of_transGen h
@@ -569,7 +569,7 @@ instance : Entailment.Complete (PairingTheory N) where
   con σ := by
     by_cases h : (Pairing N)↓[ℒ⌢] ⊧ σ
     · exact .inl <| provable_pairingTheory_iff.mpr h
-    · exact .inr <| provable_pairingTheory_iff.mpr <| by simpa [models_iff] using h
+    · exact .inr <| provable_pairingTheory_iff.mpr <| by simpa using h
 
 /-- The theory of the structure of strings and formal pairs is decidable. -/
 theorem Pairing.decidable_theory (N : ℕ) :
@@ -586,7 +586,7 @@ private lemma eventually_models {σ : Sentence ℒ⌢} (hσ : σ ∈ WTCEditor) 
   rcases hσ with ⟨_, hσ⟩ | _
   swap
   · exact .of_forall fun N ↦ by
-      simpa [models_iff] using fun (a b c d : Pairing N) ↦ Pairing.editor
+      simpa using fun (a b c d : Pairing N) ↦ Pairing.editor
   cases hσ
   case equal h =>
     have (N : ℕ) : (Pairing N)↓[ℒ⌢] ⊧* 𝗘𝗤 ℒ⌢ := inferInstance
@@ -594,20 +594,20 @@ private lemma eventually_models {σ : Sentence ℒ⌢} (hσ : σ ∈ WTCEditor) 
   case concatAssoc u =>
     filter_upwards [Filter.eventually_ge_atTop u.length] with N hN
     have hu : u.length ≤ N + 1 := by omega
-    simpa [models_iff, Pairing.ofFreeSemigroup_eq hu] using
+    simpa [Pairing.ofFreeSemigroup_eq hu] using
       fun (a b c : Pairing N) ↦ Pairing.append_assoc_of_isSubstring hu
   case editor u =>
     exact .of_forall fun N ↦ by
-      simpa [models_iff] using fun (a b c d : Pairing N) h _ ↦ Pairing.editor h
+      simpa using fun (a b c d : Pairing N) h _ ↦ Pairing.editor h
   case concatNeZero =>
     exact .of_forall fun N ↦ by
-      simpa [models_iff, Pairing.zero_eq] using
+      simpa [Pairing.zero_eq] using
         fun (a b : Pairing N) ↦ Pairing.append_ne_string rfl _
   case concatNeOne =>
     exact .of_forall fun N ↦ by
-      simpa [models_iff, Pairing.one_eq] using
+      simpa [Pairing.one_eq] using
         fun (a b : Pairing N) ↦ Pairing.append_ne_string rfl _
-  case zeroNeOne => exact .of_forall fun N ↦ by simpa [models_iff] using Pairing.zero_ne_one
+  case zeroNeOne => exact .of_forall fun N ↦ by simpa using Pairing.zero_ne_one
 
 /--
 Every finite part of $\mathsf{WTC}$ with the editor axiom holds in all but finitely many of the
@@ -646,7 +646,7 @@ instance : V↓[ℒ⌢] ⊧* 𝗪𝗧𝗖 := ⟨fun _ h ↦ Theory.models V WTCE
 
 lemma editor {x y z w : V} (h : x ++ y = z ++ w) :
     (x = z ∧ y = w) ∨ ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) := by
-  have := by simpa [models_iff] using Theory.models V _ IsWTCEditorAxiom.editor
+  have := by simpa using Theory.models V _ IsWTCEditorAxiom.editor
   exact this x y z w h
 
 /--
@@ -658,15 +658,15 @@ instance : (Option V)↓[ℒ⌢ₑ] ⊧* WTCEmptyEditor := by
   rintro _ (⟨_, hσ⟩ | _)
   swap
   · suffices ∀ x y z w : Option V, x ++ y = z ++ w →
-        ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) by simpa [models_iff]
+        ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) by simpa
     exact fun _ _ _ _ ↦ Option.editor fun _ _ _ _ ↦ editor
   cases hσ
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
-  case emptyUnit => simp [models_iff, Option.empty_eq_none]
+  case emptyUnit => simp [Option.empty_eq_none]
   case concatAssoc u =>
     suffices ∀ x y z : Option V, IsSubstring (x ++ y ++ z) (ofList u) ∨
         IsSubstring (x ++ (y ++ z)) (ofList u) → x ++ y ++ z = x ++ (y ++ z) by
-      simpa [models_iff]
+      simpa
     rintro (_ | x) (_ | y) (_ | z) <;>
       simp only [Option.none_append, Option.append_none, implies_true, Option.some_append_some,
         Option.some.injEq]
@@ -675,25 +675,25 @@ instance : (Option V)↓[ℒ⌢ₑ] ⊧* WTCEmptyEditor := by
     · rw [Option.ofList_cons]
       have assoc : ∀ x y z : V, IsSubstring (x ++ y ++ z) (ofFreeSemigroup ⟨b, l⟩) ∨
           IsSubstring (x ++ (y ++ z)) (ofFreeSemigroup ⟨b, l⟩) → x ++ y ++ z = x ++ (y ++ z) := by
-        simpa [models_iff] using Theory.models V 𝗪𝗧𝗖 (.concatAssoc ⟨b, l⟩)
+        simpa using Theory.models V 𝗪𝗧𝗖 (.concatAssoc ⟨b, l⟩)
       exact fun h ↦ assoc x y z <|
         h.imp Option.isSubstring_of_some Option.isSubstring_of_some
   case editor u =>
     suffices ∀ x y z w : Option V, x ++ y = z ++ w → IsSubstring (x ++ y) (ofList u) →
-        ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) by simpa [models_iff]
+        ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) by simpa
     exact fun _ _ _ _ h _ ↦ Option.editor (fun _ _ _ _ ↦ editor) h
-  case zeroNeEmpty => simp [models_iff, Option.empty_eq_none, Option.zero_eq_some]
-  case oneNeEmpty => simp [models_iff, Option.empty_eq_none, Option.one_eq_some]
+  case zeroNeEmpty => simp [Option.empty_eq_none, Option.zero_eq_some]
+  case oneNeEmpty => simp [Option.empty_eq_none, Option.one_eq_some]
   case zeroAtom =>
-    suffices ∀ x y : Option V, x ++ y = 0 → x = ∅ ∨ y = ∅ by simpa [models_iff]
+    suffices ∀ x y : Option V, x ++ y = 0 → x = ∅ ∨ y = ∅ by simpa
     rintro (_ | x) (_ | y) h <;>
       simp_all [Option.empty_eq_none, Option.zero_eq_some, WTC.append_ne_zero]
   case oneAtom =>
-    suffices ∀ x y : Option V, x ++ y = 1 → x = ∅ ∨ y = ∅ by simpa [models_iff]
+    suffices ∀ x y : Option V, x ++ y = 1 → x = ∅ ∨ y = ∅ by simpa
     rintro (_ | x) (_ | y) h <;>
       simp_all [Option.empty_eq_none, Option.one_eq_some, WTC.append_ne_one]
   case zeroNeOne =>
-    simp [models_iff, Option.zero_eq_some, Option.one_eq_some]
+    simp [Option.zero_eq_some, Option.one_eq_some]
 
 end models
 

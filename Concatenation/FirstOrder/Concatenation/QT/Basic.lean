@@ -189,13 +189,13 @@ instance : EndedWord↓[ℒ⌢ₛ] ⊧* 𝗤𝗧⁺ := by
   case equal hφ =>
     have : EndedWord↓[ℒ⌢ₛ] ⊧* 𝗘𝗤 ℒ⌢ₛ := inferInstance
     exact models_theory_iff.mp this _ hφ
-  case concatAssoc => simpa [models_iff] using EndedWord.append_assoc
+  case concatAssoc => simpa using EndedWord.append_assoc
   case cases =>
-    simpa [models_iff, zero_eq, one_eq] using letter_or_letter_append_and_append_letter
+    simpa [zero_eq, one_eq] using letter_or_letter_append_and_append_letter
   case successor =>
-    simp [models_iff, Semiterm.val_substs, succ]
+    simp [succ]
     grind
-  all_goals simp [models_iff, zero_eq, one_eq]
+  all_goals simp [zero_eq, one_eq]
 
 end EndedWord
 
@@ -206,7 +206,7 @@ $\mathsf{QT}^+$ does not prove that no string is an initial segment of itself.
 -/
 theorem unprovable_isInitialSegment_irrefl : 𝗤𝗧⁺ ⊬ “∀ x, ¬!isInitialSegment x x” := by
   apply unprovable_of_countermodel 𝗤𝗧⁺ (M := EndedWord)
-  suffices ∃ x : EndedWord, IsInitialSegment x x by simpa [Semantics.NotModels, models_iff]
+  suffices ∃ x : EndedWord, IsInitialSegment x x by simpa [Semantics.NotModels]
   use .ends (.const true) (.const true)
   right
   use EndedWord.letter true

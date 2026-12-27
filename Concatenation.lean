@@ -47,4 +47,3 @@ public import Concatenation.ToMathlib.Encodable
 public import Concatenation.ToMathlib.FreeSemigroup
 public import Concatenation.ToMathlib.Infinite
 public import Concatenation.ToMathlib.NonnegSpecialLinearGroup
-public import Concatenation.ToMathlib.VecCons

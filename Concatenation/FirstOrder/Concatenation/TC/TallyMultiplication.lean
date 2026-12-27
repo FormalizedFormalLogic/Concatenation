@@ -124,7 +124,7 @@ instance NonemptyPart.models_TC : (NonemptyPart V)↓[ℒ⌢] ⊧* 𝗧𝗖 := b
   case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
   case editor =>
     suffices ∀ x y z w : NonemptyPart V, x ++ y = z ++ w → (x = z ∧ y = w) ∨
-        ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) by simpa [models_iff]
+        ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) by simpa
     intro x y z w h
     obtain ⟨u, hu⟩ := TCEmpty.editor (congrArg Subtype.val h)
     by_cases hu' : u = ∅
@@ -135,21 +135,21 @@ instance NonemptyPart.models_TC : (NonemptyPart V)↓[ℒ⌢] ⊧* 𝗧𝗖 := b
       · exact .inl ⟨Subtype.ext h₁, Subtype.ext h₂⟩
       · exact .inr ⟨Subtype.ext h₁, Subtype.ext h₂⟩
   case zeroNeConcat =>
-    simpa [models_iff] using fun (x y : NonemptyPart V) (h : 0 = x ++ y) ↦
+    simpa using fun (x y : NonemptyPart V) (h : 0 = x ++ y) ↦
       (TCEmpty.eq_empty_of_append_isAtom (x := x.val) (y := y.val) <| by
         rw [← show (0 : V) = x.val ++ y.val from congrArg Subtype.val h]; simp).elim
         x.property y.property
   case oneNeConcat =>
-    simpa [models_iff] using fun (x y : NonemptyPart V) (h : 1 = x ++ y) ↦
+    simpa using fun (x y : NonemptyPart V) (h : 1 = x ++ y) ↦
       (TCEmpty.eq_empty_of_append_isAtom (x := x.val) (y := y.val) <| by
         rw [← show (1 : V) = x.val ++ y.val from congrArg Subtype.val h]; simp).elim
         x.property y.property
   case concatAssoc =>
     have h (x y z : NonemptyPart V) : x ++ (y ++ z) = x ++ y ++ z :=
       NonemptyPart.ext_iff'.mpr (TCEmpty.append_assoc x.val y.val z.val).symm
-    simpa [models_iff] using h
+    simpa using h
   case zeroNeOne =>
-    simp [models_iff, NonemptyPart.ext_iff']
+    simp [NonemptyPart.ext_iff']
 
 /--
 The nonempty strings of a model of $\Delta_0$ notation induction form a model of $\mathsf{TC}^+$.
@@ -173,7 +173,7 @@ instance NonemptyPart.models_TCPlus [V↓[ℒ⌢ₑ] ⊧* TCISigma 1] : (Nonempt
       · exact ⟨⟨c, TCEmpty.isAtom_ne_empty hc⟩, ⟨u, hu'⟩, NonemptyPart.isAtom_iff.mpr hc,
           Subtype.ext hu⟩
   have hT : (NonemptyPart V)↓[ℒ⌢] ⊧* 𝗧𝗖 := inferInstance
-  simpa [models_iff, allIsBounded] using
+  simpa [allIsBounded] using
     ⟨fun x hx ↦ h ⟨x, hx⟩, fun φ hφ ↦ models_theory_iff.mp hT φ hφ⟩
 
 end nonemptyPart

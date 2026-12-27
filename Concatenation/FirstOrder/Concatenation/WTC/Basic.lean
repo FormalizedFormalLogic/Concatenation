@@ -200,17 +200,17 @@ lemma models_WTC_concatenationStructure (h : a ≠ b) :
   case concatAssoc u =>
     have := Theory.models V 𝗪𝗧𝗖[α] <| IsWTCLettersAxiom.concatAssoc
       ⟨if u.head then b else a, u.tail.map fun i ↦ if i then b else a⟩
-    simpa [models_iff, ofFreeSemigroup_concatenationStructure] using this
+    simpa [ofFreeSemigroup_concatenationStructure] using this
   case editor u =>
     have := Theory.models V 𝗪𝗧𝗖[α] <| IsWTCLettersAxiom.editor
       ⟨if u.head then b else a, u.tail.map fun i ↦ if i then b else a⟩
-    simpa [models_iff, ofFreeSemigroup_concatenationStructure] using this
+    simpa [ofFreeSemigroup_concatenationStructure] using this
   case concatNeZero =>
-    simpa [models_iff] using! Theory.models V 𝗪𝗧𝗖[α] <| IsWTCLettersAxiom.concatNeLetter a
+    simpa using! Theory.models V 𝗪𝗧𝗖[α] <| IsWTCLettersAxiom.concatNeLetter a
   case concatNeOne =>
-    simpa [models_iff] using! Theory.models V 𝗪𝗧𝗖[α] <| IsWTCLettersAxiom.concatNeLetter b
+    simpa using! Theory.models V 𝗪𝗧𝗖[α] <| IsWTCLettersAxiom.concatNeLetter b
   case zeroNeOne =>
-    simpa [models_iff] using! Theory.models V 𝗪𝗧𝗖[α] <| IsWTCLettersAxiom.letterNeLetter a b h
+    simpa using! Theory.models V 𝗪𝗧𝗖[α] <| IsWTCLettersAxiom.letterNeLetter a b h
 
 end reduct
 

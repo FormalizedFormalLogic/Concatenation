@@ -56,27 +56,27 @@ section TC
 variable {V : Type*} [ConcatenationStructure V] [V↓[ℒ⌢] ⊧* 𝗧𝗖]
 
 protected lemma append_assoc (a b c : V) : a ++ b ++ c = a ++ (b ++ c) := by
-  have := by simpa [models_iff] using Theory.models V _ IsTCAxiom.concatAssoc
+  have := by simpa using Theory.models V _ IsTCAxiom.concatAssoc
   exact (this a b c).symm
 
 lemma editor {a b c d : V} (h : a ++ b = c ++ d) :
     (a = c ∧ b = d) ∨ ∃ u, (a ++ u = c ∧ b = u ++ d) ∨ (a = c ++ u ∧ u ++ b = d) := by
-  have := by simpa [models_iff] using Theory.models V _ IsTCAxiom.editor
+  have := by simpa using Theory.models V _ IsTCAxiom.editor
   exact this a b c d h
 
 @[simp]
 lemma zero_ne_append (a b : V) : 0 ≠ a ++ b := by
-  have := by simpa [models_iff] using Theory.models V _ IsTCAxiom.zeroNeConcat
+  have := by simpa using Theory.models V _ IsTCAxiom.zeroNeConcat
   exact this a b
 
 @[simp]
 lemma one_ne_append (a b : V) : 1 ≠ a ++ b := by
-  have := by simpa [models_iff] using Theory.models V _ IsTCAxiom.oneNeConcat
+  have := by simpa using Theory.models V _ IsTCAxiom.oneNeConcat
   exact this a b
 
 @[simp]
 protected lemma zero_ne_one : (0 : V) ≠ 1 := by
-  simpa [models_iff] using Theory.models V _ IsTCAxiom.zeroNeOne
+  simpa using Theory.models V _ IsTCAxiom.zeroNeOne
 
 @[simp]
 protected lemma append_ne_zero (a b : V) : a ++ b ≠ 0 := (zero_ne_append a b).symm
@@ -96,11 +96,11 @@ instance : (FreeSemigroup Bool)↓[ℒ⌢] ⊧* 𝗧𝗖 := by
   case equal hφ =>
     have : (FreeSemigroup Bool)↓[ℒ⌢] ⊧* 𝗘𝗤 ℒ⌢ := inferInstance
     exact models_theory_iff.mp this _ hφ
-  case concatAssoc => simp [models_iff, mul_assoc]
-  case editor => simpa [models_iff] using fun x y z w ↦ FreeSemigroup.mul_eq_mul_iff.mp
-  case zeroNeConcat => simpa [models_iff, zero_eq_of_false] using FreeSemigroup.of_ne_mul false
-  case oneNeConcat => simpa [models_iff, one_eq_of_true] using FreeSemigroup.of_ne_mul true
-  case zeroNeOne => simp [models_iff, zero_eq_of_false, one_eq_of_true, FreeSemigroup.of]
+  case concatAssoc => simp [mul_assoc]
+  case editor => simpa using fun x y z w ↦ FreeSemigroup.mul_eq_mul_iff.mp
+  case zeroNeConcat => simpa [zero_eq_of_false] using FreeSemigroup.of_ne_mul false
+  case oneNeConcat => simpa [one_eq_of_true] using FreeSemigroup.of_ne_mul true
+  case zeroNeOne => simp [zero_eq_of_false, one_eq_of_true, FreeSemigroup.of]
 
 instance : Entailment.Consistent 𝗧𝗖 :=
   let : (FreeSemigroup Bool)↓[ℒ⌢] ⊧* 𝗧𝗖 := inferInstance
@@ -187,34 +187,34 @@ variable {V : Type*} [ConcatenationEmptyStructure V] [V↓[ℒ⌢ₑ] ⊧* 𝗧�
 
 @[simp]
 lemma empty_append (x : V) : ∅ ++ x = x := by
-  have := by simpa [models_iff] using Theory.models V _ IsTCEmptyAxiom.emptyConcat
+  have := by simpa using Theory.models V _ IsTCEmptyAxiom.emptyConcat
   exact this x
 
 @[simp]
 lemma append_empty (x : V) : x ++ ∅ = x := by
-  have := by simpa [models_iff] using Theory.models V _ IsTCEmptyAxiom.concatEmpty
+  have := by simpa using Theory.models V _ IsTCEmptyAxiom.concatEmpty
   exact this x
 
 protected lemma append_assoc (x y z : V) : x ++ y ++ z = x ++ (y ++ z) := by
-  have := by simpa [models_iff] using Theory.models V _ IsTCEmptyAxiom.concatAssoc
+  have := by simpa using Theory.models V _ IsTCEmptyAxiom.concatAssoc
   exact this x y z
 
 lemma editor (h : x ++ y = z ++ w) :
     ∃ u, (x ++ u = z ∧ y = u ++ w) ∨ (x = z ++ u ∧ u ++ y = w) := by
-  have := by simpa [models_iff] using Theory.models V _ IsTCEmptyAxiom.editor
+  have := by simpa using Theory.models V _ IsTCEmptyAxiom.editor
   exact this x y z w h
 
 @[simp]
 lemma zero_ne_empty : (0 : V) ≠ ∅ := by
-  simpa [models_iff] using Theory.models V _ IsTCEmptyAxiom.zeroNeEmpty
+  simpa using Theory.models V _ IsTCEmptyAxiom.zeroNeEmpty
 
 @[simp]
 lemma one_ne_empty : (1 : V) ≠ ∅ := by
-  simpa [models_iff] using Theory.models V _ IsTCEmptyAxiom.oneNeEmpty
+  simpa using Theory.models V _ IsTCEmptyAxiom.oneNeEmpty
 
 @[simp]
 protected lemma zero_ne_one : (0 : V) ≠ 1 := by
-  simpa [models_iff] using Theory.models V _ IsTCEmptyAxiom.zeroNeOne
+  simpa using Theory.models V _ IsTCEmptyAxiom.zeroNeOne
 
 @[simp]
 lemma empty_ne_zero : (∅ : V) ≠ 0 := zero_ne_empty.symm
@@ -230,9 +230,9 @@ lemma isAtom_ne_empty (h : IsAtom x) : x ≠ ∅ := by
 
 lemma eq_empty_of_append_isAtom (h : IsAtom (x ++ y)) : x = ∅ ∨ y = ∅ := by
   rcases h with h | h
-  · have := by simpa [models_iff] using Theory.models V _ IsTCEmptyAxiom.zeroAtom
+  · have := by simpa using Theory.models V _ IsTCEmptyAxiom.zeroAtom
     exact this x y h
-  · have := by simpa [models_iff] using Theory.models V _ IsTCEmptyAxiom.oneAtom
+  · have := by simpa using Theory.models V _ IsTCEmptyAxiom.oneAtom
     exact this x y h
 
 lemma eq_empty_of_append_eq_right (hx : IsAtom x) (h : y ++ x = x) : y = ∅ :=
